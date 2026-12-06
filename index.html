@@ -313,11 +313,11 @@
           <p id="stat-total-words" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500">Çözülen Artikel</p>
+          <p class="text-xs font-semibold text-slate-500">Toplam Çözülen</p>
           <p id="stat-total-answered" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500">Artikel Başarısı</p>
+          <p class="text-xs font-semibold text-slate-500">Genel Başarı</p>
           <p id="stat-accuracy" class="text-2xl font-extrabold text-emerald-600 mt-1">%0</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -342,6 +342,11 @@
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="stat-das-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
           </div>
         </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900">Konu Bazlı Başarı</h2>
+        <div id="topic-stats-list" class="space-y-3"></div>
       </div>
 
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -491,7 +496,14 @@
         currentQuestion: null,
         currentGrammarQ: null,
         answered: false,
-        lastWordId: null
+        lastWordId: null,
+        topicStats: {
+          praesens: { c: 0, t: 0 },
+          past: { c: 0, t: 0 },
+          pronouns: { c: 0, t: 0 },
+          possessive: { c: 0, t: 0 },
+          imperativ: { c: 0, t: 0 }
+        }
       };
 
       function loadState() {
@@ -499,6 +511,16 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
+            if (parsed.topicStats && typeof parsed.topicStats === 'object') {
+              Object.keys(state.topicStats).forEach(k => {
+                if (parsed.topicStats[k]) {
+                  state.topicStats[k] = {
+                    c: parsed.topicStats[k].c || 0,
+                    t: parsed.topicStats[k].t || 0
+                  };
+                }
+              });
+            }
             if (Array.isArray(parsed.words)) {
               state.words = parsed.words;
               state.bestStreak = parsed.bestStreak || 0;
@@ -513,7 +535,8 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             words: state.words,
-            bestStreak: state.bestStreak
+            bestStreak: state.bestStreak,
+            topicStats: state.topicStats
           }));
         } catch (e) {}
       }
@@ -835,6 +858,10 @@
         const q = state.currentGrammarQ;
         const isCorrect = selected === q.answer;
         state.sessionTotal += 1;
+        if (state.topicStats[state.activeTopic]) {
+          state.topicStats[state.activeTopic].t += 1;
+          if (isCorrect) state.topicStats[state.activeTopic].c += 1;
+        }
 
         if (isCorrect) {
           state.sessionCorrect += 1;
@@ -993,13 +1020,43 @@
           byArt[w.article].t += (w.correct + w.wrong);
         });
 
-        const totalAnswered = totalCorrect + totalWrong;
-        const acc = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+        const artAnswered = totalCorrect + totalWrong;
+        let grammarCorrect = 0, grammarTotal = 0;
+        Object.values(state.topicStats).forEach(st => {
+          grammarCorrect += st.c;
+          grammarTotal += st.t;
+        });
+        const totalAnswered = artAnswered + grammarTotal;
+        const allCorrect = totalCorrect + grammarCorrect;
+        const acc = totalAnswered > 0 ? Math.round((allCorrect / totalAnswered) * 100) : 0;
 
         document.getElementById('stat-total-words').textContent = totalWords;
         document.getElementById('stat-total-answered').textContent = totalAnswered;
         document.getElementById('stat-accuracy').textContent = `%${acc}`;
         document.getElementById('stat-best-streak').textContent = state.bestStreak;
+
+        const topicRows = [
+          { key: 'artikel', label: '1. Artikeller (der / die / das)', c: totalCorrect, t: artAnswered },
+          { key: 'praesens', label: '2. Fiil Çekimi (Präsens)', ...state.topicStats.praesens },
+          { key: 'past', label: '3. Geçmiş Zaman (Perfekt & Präteritum)', ...state.topicStats.past },
+          { key: 'pronouns', label: '4. Kişi Zamirleri (mich / mir)', ...state.topicStats.pronouns },
+          { key: 'possessive', label: '5. İyelik Zamirleri (sein / ihr)', ...state.topicStats.possessive },
+          { key: 'imperativ', label: '6. Emir Kipi (Imperativ)', ...state.topicStats.imperativ }
+        ];
+        document.getElementById('topic-stats-list').innerHTML = topicRows.map(r => {
+          const pct = r.t > 0 ? Math.round((r.c / r.t) * 100) : 0;
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">${r.label}</span>
+                <span class="text-slate-600">${r.c} / ${r.t} (%${pct})</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
 
         ['der', 'die', 'das'].forEach(art => {
           const { c, t } = byArt[art];
@@ -1168,6 +1225,7 @@
         state.words = [];
         state.currentStreak = 0;
         state.bestStreak = 0;
+        Object.keys(state.topicStats).forEach(k => { state.topicStats[k] = { c: 0, t: 0 }; });
         state.currentQuestion = null;
         saveState();
         updateNavCount();
