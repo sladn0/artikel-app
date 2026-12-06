@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ArtikelLab" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='56' fill='white'%3Ed%C2%B3%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='56' fill='white'%3Ed%C2%B3%3C/text%3E%3C/svg%3E" />
+  <title>ArtikelLab — Almanca Artikel Çalışma Uygulaması</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .article-btn {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .article-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pop-in {
+      animation: popIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header & Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold flex items-center justify-center text-sm shadow-sm">
+          d³
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">ArtikelLab</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">der · die · das karışık alıştırma</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl" role="tablist">
+        <button id="tab-quiz" data-tab="quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm">
+          Alıştırma
+        </button>
+        <button id="tab-words" data-tab="words" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          Kelimelerim <span id="nav-word-count" class="ml-1 px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+        </button>
+        <button id="tab-stats" data-tab="stats" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          İstatistik
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+
+    <!-- VIEW 1: QUIZ -->
+    <section id="view-quiz" class="space-y-5">
+      <!-- Mode & Streak Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-2 flex-wrap">
+          <label for="quiz-mode-select" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mod:</label>
+          <select id="quiz-mode-select" class="text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Tüm Kelimeler (Karışık)</option>
+            <option value="weak">Zorlandıklarım (Hatalılar)</option>
+            <option value="unseen">Henüz Sorulmayanlar</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-4 text-sm">
+          <div class="flex items-center gap-1.5" title="Mevcut doğru seri">
+            <span class="text-amber-500 font-bold">🔥 Seri:</span>
+            <span id="quiz-streak" class="font-bold text-slate-900">0</span>
+          </div>
+          <div class="flex items-center gap-1.5" title="Oturum doğruluğu">
+            <span class="text-emerald-600 font-bold">✓ Doğru:</span>
+            <span id="quiz-session-score" class="font-bold text-slate-900">0 / 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State (if mode has no matching words) -->
+      <div id="quiz-empty-state" class="hidden bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">📚</div>
+        <div>
+          <h2 id="quiz-empty-title" class="text-lg font-bold text-slate-900">Bu modda kelime kalmadı</h2>
+          <p id="quiz-empty-desc" class="text-sm text-slate-500 mt-1">Yeni kelimeler ekleyebilir veya "Tüm Kelimeler" moduna geçebilirsin.</p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2 pt-2">
+          <button id="btn-switch-all" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+            Tüm Kelimelere Geç
+          </button>
+          <button id="btn-go-add-words" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">
+            Kelime Yükle
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Card -->
+      <div id="quiz-card" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <!-- Top Meta -->
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span id="quiz-word-badge" class="px-2.5 py-1 rounded-full bg-slate-100 font-medium text-slate-600">Kelime</span>
+          <div class="flex items-center gap-2">
+            <button id="btn-speak" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" title="Almanca telaffuzu dinle">
+              <span>🔊</span>
+              <span>Dinle</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Word Display -->
+        <div class="text-center py-4 space-y-2">
+          <div class="flex items-center justify-center gap-3 flex-wrap">
+            <span id="quiz-revealed-article" class="hidden text-3xl sm:text-4xl font-extrabold px-3 py-1 rounded-xl pop-in"></span>
+            <h2 id="quiz-word" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight break-words">Tisch</h2>
+          </div>
+          <p id="quiz-meaning" class="text-sm sm:text-base text-slate-500 font-medium min-h-[1.5rem]">Masa</p>
+        </div>
+
+        <!-- Article Choice Buttons -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+          <button data-article="der" class="article-btn group flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-2xl border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100 hover:border-sky-400 text-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <span class="text-xl sm:text-2xl font-extrabold">der</span>
+            <span class="text-[11px] font-medium text-sky-600 mt-1">Eril (1)</span>
+          </button>
+
+          <button data-article="die" class="article-btn group flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 hover:border-rose-400 text-rose-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <span class="text-xl sm:text-2xl font-extrabold">die</span>
+            <span class="text-[11px] font-medium text-rose-600 mt-1">Dişil (2)</span>
+          </button>
+
+          <button data-article="das" class="article-btn group flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 hover:border-emerald-400 text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <span class="text-xl sm:text-2xl font-extrabold">das</span>
+            <span class="text-[11px] font-medium text-emerald-600 mt-1">Nötr (3)</span>
+          </button>
+        </div>
+
+        <!-- Feedback & Next Button -->
+        <div id="quiz-feedback" class="hidden rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 pop-in">
+          <div class="flex items-center gap-3 text-center sm:text-left">
+            <span id="quiz-feedback-icon" class="text-2xl"></span>
+            <div>
+              <p id="quiz-feedback-title" class="font-bold text-sm sm:text-base"></p>
+              <p id="quiz-feedback-sub" class="text-xs sm:text-sm opacity-90"></p>
+            </div>
+          </div>
+          <button id="btn-next-word" class="w-full sm:w-auto px-5 py-2.5 rounded-xl font-semibold text-sm bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+            Sonraki Kelime →
+          </button>
+        </div>
+
+        <!-- Keyboard Shortcut Hint -->
+        <p class="text-center text-xs text-slate-400">
+          Kısayollar: <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">1</kbd> der ·
+          <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">2</kbd> die ·
+          <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">3</kbd> das ·
+          <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">Enter</kbd> sonraki
+        </p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: WORDS & UPLOAD -->
+    <section id="view-words" class="hidden space-y-6">
+      <!-- Add / Upload Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Single Word Form -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Tek Kelime Ekle</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Çalışmak istediğin kelimeyi hızlıca ekle.</p>
+          </div>
+
+          <form id="form-single-word" class="space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="input-article" class="block text-xs font-semibold text-slate-600 mb-1">Artikel</label>
+                <select id="input-article" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="der">der</option>
+                  <option value="die">die</option>
+                  <option value="das">das</option>
+                </select>
+              </div>
+              <div class="col-span-2">
+                <label for="input-word" class="block text-xs font-semibold text-slate-600 mb-1">Almanca Kelime</label>
+                <input id="input-word" type="text" required placeholder="Örn: Apfel" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div>
+              <label for="input-meaning" class="block text-xs font-semibold text-slate-600 mb-1">Türkçe Anlamı <span class="font-normal text-slate-400">(isteğe bağlı)</span></label>
+              <input id="input-meaning" type="text" placeholder="Örn: Elma" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+              + Listeye Ekle
+            </button>
+          </form>
+        </div>
+
+        <!-- Bulk Paste & File Upload -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Toplu Yükle (Metin / Dosya)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Her satıra bir kelime yaz veya .txt/.csv yükle.</p>
+            </div>
+            <label for="file-upload" class="cursor-pointer shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              📁 Dosya Seç
+            </label>
+            <input id="file-upload" type="file" accept=".txt,.csv" class="hidden" />
+          </div>
+
+          <textarea id="bulk-textarea" rows="4" placeholder="Örnek formatlar:&#10;der Hund - Köpek&#10;die Katze, Kedi&#10;das Fenster" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <span id="bulk-preview-info" class="text-xs text-slate-500">0 geçerli satır algılandı</span>
+            <button id="btn-bulk-add" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+              Toplu Ekle
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Word List & Management -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <input id="search-words" type="text" placeholder="Kelime veya anlam ara..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48 sm:w-56" />
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+              <button data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm">Tümü</button>
+              <button data-filter="der" class="filter-btn px-2.5 py-1 rounded-lg text-sky-700 hover:bg-white/60">der</button>
+              <button data-filter="die" class="filter-btn px-2.5 py-1 rounded-lg text-rose-700 hover:bg-white/60">die</button>
+              <button data-filter="das" class="filter-btn px-2.5 py-1 rounded-lg text-emerald-700 hover:bg-white/60">das</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              ⬇ CSV İndir
+            </button>
+            <button id="btn-load-sample" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+              + Örnek Kelimeler
+            </button>
+            <button id="btn-clear-all" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+              Listeyi Temizle
+            </button>
+          </div>
+        </div>
+
+        <div id="word-list-container" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: STATS -->
+    <section id="view-stats" class="hidden space-y-5">
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Toplam Kelime</p>
+          <p id="stat-total-words" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Çözülen Soru</p>
+          <p id="stat-total-answered" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Genel Başarı</p>
+          <p id="stat-accuracy" class="text-2xl font-extrabold text-emerald-600 mt-1">%0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">En İyi Seri</p>
+          <p id="stat-best-streak" class="text-2xl font-extrabold text-amber-500 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Article Breakdown -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900">Artikel Bazlı Başarı</h2>
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-sky-700">der (Eril)</span>
+              <span id="stat-der-text" class="text-slate-600">0 / 0 (%0)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="stat-der-bar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-rose-700">die (Dişil)</span>
+              <span id="stat-die-text" class="text-slate-600">0 / 0 (%0)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="stat-die-bar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-emerald-700">das (Nötr)</span>
+              <span id="stat-das-text" class="text-slate-600">0 / 0 (%0)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="stat-das-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Most Missed Words -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">En Çok Karıştırılan Kelimeler</h2>
+            <p class="text-xs text-slate-500">Hata yaptığın kelimeleri buradan tekrar edebilirsin.</p>
+          </div>
+          <button id="btn-practice-weak" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            Hatalılarla Quiz Yap
+          </button>
+        </div>
+        <div id="weak-words-list" class="divide-y divide-slate-100">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Confirm Modal (Replaces window.confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 pop-in">
+      <h3 class="text-base font-bold text-slate-900">Listeyi Temizle</h3>
+      <p class="text-sm text-slate-600">Kayıtlı tüm kelimelerin ve çalışma istatistiklerin silinecek. Emin misin?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-clear" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Vazgeç</button>
+        <button id="btn-confirm-clear" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg pop-in"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'artikellab_data_v1';
+
+      const SAMPLE_WORDS = [
+        { id: 'w1', article: 'der', word: 'Tisch', meaning: 'Masa', correct: 0, wrong: 0 },
+        { id: 'w2', article: 'die', word: 'Lampe', meaning: 'Lamba', correct: 0, wrong: 0 },
+        { id: 'w3', article: 'das', word: 'Buch', meaning: 'Kitap', correct: 0, wrong: 0 },
+        { id: 'w4', article: 'der', word: 'Apfel', meaning: 'Elma', correct: 0, wrong: 0 },
+        { id: 'w5', article: 'die', word: 'Tür', meaning: 'Kapı', correct: 0, wrong: 0 },
+        { id: 'w6', article: 'das', word: 'Wasser', meaning: 'Su', correct: 0, wrong: 0 },
+        { id: 'w7', article: 'der', word: 'Stuhl', meaning: 'Sandalye', correct: 0, wrong: 0 },
+        { id: 'w8', article: 'die', word: 'Tasche', meaning: 'Çanta', correct: 0, wrong: 0 },
+        { id: 'w9', article: 'das', word: 'Haus', meaning: 'Ev', correct: 0, wrong: 0 },
+        { id: 'w10', article: 'der', word: 'Hund', meaning: 'Köpek', correct: 0, wrong: 0 },
+        { id: 'w11', article: 'die', word: 'Katze', meaning: 'Kedi', correct: 0, wrong: 0 },
+        { id: 'w12', article: 'das', word: 'Fenster', meaning: 'Pencere', correct: 0, wrong: 0 }
+      ];
+
+      let state = {
+        words: [],
+        bestStreak: 0,
+        currentStreak: 0,
+        sessionCorrect: 0,
+        sessionTotal: 0,
+        activeTab: 'quiz',
+        quizMode: 'all',
+        wordFilter: 'all',
+        searchQuery: '',
+        currentQuestion: null,
+        answered: false,
+        lastWordId: null
+      };
+
+      // Storage helpers
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.words)) {
+              state.words = parsed.words;
+              state.bestStreak = parsed.bestStreak || 0;
+              return;
+            }
+          }
+        } catch (e) {}
+        state.words = SAMPLE_WORDS.map(w => ({ ...w }));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            words: state.words,
+            bestStreak: state.bestStreak
+          }));
+        } catch (e) {}
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      // Article styling map
+      const ARTICLE_COLORS = {
+        der: 'bg-sky-100 text-sky-800 border border-sky-200',
+        die: 'bg-rose-100 text-rose-800 border border-rose-200',
+        das: 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+      };
+
+      // Tab Navigation
+      function switchTab(tab) {
+        state.activeTab = tab;
+        ['quiz', 'words', 'stats'].forEach(t => {
+          document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+          const btn = document.getElementById('tab-' + t);
+          if (t === tab) {
+            btn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+            btn.classList.remove('text-slate-600');
+          } else {
+            btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+            btn.classList.add('text-slate-600');
+          }
+        });
+
+        if (tab === 'quiz' && !state.currentQuestion) {
+          pickNextQuestion();
+        }
+        if (tab === 'words') renderWordList();
+        if (tab === 'stats') renderStats();
+      }
+
+      function updateNavCount() {
+        document.getElementById('nav-word-count').textContent = state.words.length;
+      }
+
+      // Quiz Logic
+      function getEligibleWords() {
+        if (state.quizMode === 'weak') {
+          return state.words.filter(w => w.wrong > 0 && w.wrong >= w.correct);
+        }
+        if (state.quizMode === 'unseen') {
+          return state.words.filter(w => w.correct === 0 && w.wrong === 0);
+        }
+        return state.words;
+      }
+
+      function pickNextQuestion() {
+        const pool = getEligibleWords();
+        const quizCard = document.getElementById('quiz-card');
+        const emptyState = document.getElementById('quiz-empty-state');
+
+        if (pool.length === 0) {
+          state.currentQuestion = null;
+          quizCard.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          const title = document.getElementById('quiz-empty-title');
+          const desc = document.getElementById('quiz-empty-desc');
+          if (state.words.length === 0) {
+            title.textContent = 'Henüz hiç kelime yok';
+            desc.textContent = 'Kelimelerim sekmesinden kendi kelimelerini yükleyerek başlayabilirsin.';
+          } else if (state.quizMode === 'weak') {
+            title.textContent = 'Hatalı kelimen kalmadı!';
+            desc.textContent = 'Harika gidiyorsun. Tüm kelimelerle karışık devam edebilirsin.';
+          } else if (state.quizMode === 'unseen') {
+            title.textContent = 'Tüm kelimeleri gördün!';
+            desc.textContent = 'Yeni kelimeler ekleyebilir veya tüm kelimelerle karışık tekrar yapabilirsin.';
+          }
+          return;
+        }
+
+        quizCard.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+
+        // Weighted random: avoid repeating the exact same word back-to-back if pool > 1
+        let candidates = pool.length > 1 ? pool.filter(w => w.id !== state.lastWordId) : pool;
+        // Slight weight boost for words with more mistakes
+        const weighted = [];
+        candidates.forEach(w => {
+          const weight = 1 + Math.min(3, w.wrong);
+          for (let i = 0; i < weight; i++) weighted.push(w);
+        });
+        const chosen = weighted[Math.floor(Math.random() * weighted.length)];
+
+        state.currentQuestion = chosen;
+        state.lastWordId = chosen.id;
+        state.answered = false;
+
+        // Reset UI
+        document.getElementById('quiz-word').textContent = chosen.word;
+        document.getElementById('quiz-meaning').textContent = chosen.meaning || '';
+        const rev = document.getElementById('quiz-revealed-article');
+        rev.classList.add('hidden');
+        rev.className = 'hidden text-3xl sm:text-4xl font-extrabold px-3 py-1 rounded-xl pop-in';
+
+        const totalTries = chosen.correct + chosen.wrong;
+        document.getElementById('quiz-word-badge').textContent =
+          totalTries === 0 ? 'Yeni Kelime' : `Doğruluk: ${chosen.correct}/${totalTries}`;
+
+        document.getElementById('quiz-feedback').classList.add('hidden');
+        document.querySelectorAll('.article-btn').forEach(btn => {
+          btn.disabled = false;
+          btn.classList.remove('ring-4', 'ring-emerald-400', 'ring-rose-400', 'opacity-45');
+        });
+      }
+
+      function handleAnswer(selectedArticle) {
+        if (!state.currentQuestion || state.answered) return;
+        state.answered = true;
+
+        const q = state.currentQuestion;
+        const isCorrect = selectedArticle === q.article;
+
+        state.sessionTotal += 1;
+        if (isCorrect) {
+          q.correct += 1;
+          state.sessionCorrect += 1;
+          state.currentStreak += 1;
+          if (state.currentStreak > state.bestStreak) {
+            state.bestStreak = state.currentStreak;
+          }
+          if (state.currentStreak > 0 && state.currentStreak % 5 === 0 && typeof confetti === 'function') {
+            confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+          }
+        } else {
+          q.wrong += 1;
+          state.currentStreak = 0;
+        }
+
+        saveState();
+        updateQuizScoreUI();
+
+        // Reveal article next to word
+        const rev = document.getElementById('quiz-revealed-article');
+        rev.textContent = q.article;
+        rev.className = `text-2xl sm:text-3xl font-extrabold px-3 py-1 rounded-xl pop-in ${ARTICLE_COLORS[q.article]}`;
+        rev.classList.remove('hidden');
+
+        // Highlight buttons
+        document.querySelectorAll('.article-btn').forEach(btn => {
+          btn.disabled = true;
+          const art = btn.dataset.article;
+          if (art === q.article) {
+            btn.classList.add('ring-4', 'ring-emerald-400');
+          } else if (art === selectedArticle && !isCorrect) {
+            btn.classList.add('ring-4', 'ring-rose-400');
+          } else {
+            btn.classList.add('opacity-45');
+          }
+        });
+
+        // Show feedback
+        const fb = document.getElementById('quiz-feedback');
+        const icon = document.getElementById('quiz-feedback-icon');
+        const title = document.getElementById('quiz-feedback-title');
+        const sub = document.getElementById('quiz-feedback-sub');
+
+        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+        if (isCorrect) {
+          fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200');
+          icon.textContent = '🎉';
+          title.textContent = 'Doğru!';
+          sub.textContent = `${q.article} ${q.word}${q.meaning ? ' — ' + q.meaning : ''}`;
+        } else {
+          fb.classList.add('bg-rose-50', 'text-rose-900', 'border', 'border-rose-200');
+          icon.textContent = '💡';
+          title.textContent = `Doğrusu: ${q.article} ${q.word}`;
+          sub.textContent = q.meaning ? `Anlamı: ${q.meaning}` : 'Bir dahaki sefere aklında kalacak!';
+        }
+      }
+
+      function updateQuizScoreUI() {
+        document.getElementById('quiz-streak').textContent = state.currentStreak;
+        document.getElementById('quiz-session-score').textContent = `${state.sessionCorrect} / ${state.sessionTotal}`;
+      }
+
+      // Speech Synthesis (German pronunciation)
+      function speakCurrentWord() {
+        if (!state.currentQuestion) return;
+        if (!('speechSynthesis' in window)) {
+          showToast('Tarayıcın sesli okumayı desteklemiyor.');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const text = state.answered
+          ? `${state.currentQuestion.article} ${state.currentQuestion.word}`
+          : state.currentQuestion.word;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'de-DE';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      }
+
+      // Parsing bulk text / CSV
+      function parseBulkLines(text) {
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const parsed = [];
+        const regex = /^(der|die|das)\s+([^\s,;–—-]+(?:\s+[^\s,;–—-]+)?)(?:\s*[,;–—-]\s*(.+))?$/i;
+
+        for (const line of lines) {
+          // Also support CSV: article,word,meaning
+          const csvParts = line.split(/[,;\t]/).map(p => p.trim());
+          if (csvParts.length >= 2 && /^(der|die|das)$/i.test(csvParts[0])) {
+            const art = csvParts[0].toLowerCase();
+            const word = csvParts[1];
+            const meaning = csvParts.slice(2).join(', ').trim();
+            if (word) {
+              parsed.push({ article: art, word, meaning });
+              continue;
+            }
+          }
+          const m = line.match(regex);
+          if (m) {
+            parsed.push({
+              article: m[1].toLowerCase(),
+              word: m[2].trim(),
+              meaning: (m[3] || '').trim()
+            });
+          }
+        }
+        return parsed;
+      }
+
+      function addWordsBatch(entries) {
+        let added = 0;
+        let skipped = 0;
+        entries.forEach(item => {
+          const exists = state.words.some(
+            w => w.word.toLowerCase() === item.word.toLowerCase() && w.article === item.article
+          );
+          if (exists) {
+            skipped += 1;
+          } else {
+            state.words.unshift({
+              id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              article: item.article,
+              word: item.word,
+              meaning: item.meaning || '',
+              correct: 0,
+              wrong: 0
+            });
+            added += 1;
+          }
+        });
+        saveState();
+        updateNavCount();
+        renderWordList();
+        return { added, skipped };
+      }
+
+      // Render Word List
+      function renderWordList() {
+        const container = document.getElementById('word-list-container');
+        const q = state.searchQuery.toLowerCase();
+        const filtered = state.words.filter(w => {
+          if (state.wordFilter !== 'all' && w.article !== state.wordFilter) return false;
+          if (q && !w.word.toLowerCase().includes(q) && !(w.meaning || '').toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Eşleşen kelime bulunamadı.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(w => {
+          const total = w.correct + w.wrong;
+          const acc = total > 0 ? Math.round((w.correct / total) * 100) : null;
+          return `
+            <div class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold shrink-0 ${ARTICLE_COLORS[w.article]}">${w.article}</span>
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-900 text-sm truncate">${escapeHtml(w.word)}</p>
+                  ${w.meaning ? `<p class="text-xs text-slate-500 truncate">${escapeHtml(w.meaning)}</p>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-xs font-medium ${acc === null ? 'text-slate-400' : acc >= 70 ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${acc === null ? 'Yeni' : `%${acc} (${w.correct}/${total})`}
+                </span>
+                <button data-delete-id="${w.id}" class="delete-word-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Kelimeyi sil">
+                  ✕
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      // Render Stats
+      function renderStats() {
+        const totalWords = state.words.length;
+        let totalCorrect = 0;
+        let totalWrong = 0;
+        const byArt = {
+          der: { c: 0, t: 0 },
+          die: { c: 0, t: 0 },
+          das: { c: 0, t: 0 }
+        };
+
+        state.words.forEach(w => {
+          totalCorrect += w.correct;
+          totalWrong += w.wrong;
+          byArt[w.article].c += w.correct;
+          byArt[w.article].t += (w.correct + w.wrong);
+        });
+
+        const totalAnswered = totalCorrect + totalWrong;
+        const acc = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+        document.getElementById('stat-total-words').textContent = totalWords;
+        document.getElementById('stat-total-answered').textContent = totalAnswered;
+        document.getElementById('stat-accuracy').textContent = `%${acc}`;
+        document.getElementById('stat-best-streak').textContent = state.bestStreak;
+
+        ['der', 'die', 'das'].forEach(art => {
+          const { c, t } = byArt[art];
+          const pct = t > 0 ? Math.round((c / t) * 100) : 0;
+          document.getElementById(`stat-${art}-text`).textContent = `${c} / ${t} (%${pct})`;
+          document.getElementById(`stat-${art}-bar`).style.width = `${pct}%`;
+        });
+
+        // Weak words
+        const weak = state.words
+          .filter(w => w.wrong > 0)
+          .sort((a, b) => b.wrong - a.wrong)
+          .slice(0, 8);
+
+        const weakContainer = document.getElementById('weak-words-list');
+        if (weak.length === 0) {
+          weakContainer.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">Henüz hata yapılan kelime yok.</p>`;
+        } else {
+          weakContainer.innerHTML = weak.map(w => `
+            <div class="flex items-center justify-between py-2.5 text-sm">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold ${ARTICLE_COLORS[w.article]}">${w.article}</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(w.word)}</span>
+                ${w.meaning ? `<span class="text-xs text-slate-500">— ${escapeHtml(w.meaning)}</span>` : ''}
+              </div>
+              <span class="text-xs font-semibold text-rose-600">${w.wrong} hata</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('quiz-mode-select').addEventListener('change', e => {
+        state.quizMode = e.target.value;
+        pickNextQuestion();
+      });
+
+      document.getElementById('btn-switch-all').addEventListener('click', () => {
+        state.quizMode = 'all';
+        document.getElementById('quiz-mode-select').value = 'all';
+        pickNextQuestion();
+      });
+
+      document.getElementById('btn-go-add-words').addEventListener('click', () => {
+        switchTab('words');
+      });
+
+      document.querySelectorAll('.article-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleAnswer(btn.dataset.article));
+      });
+
+      document.getElementById('btn-next-word').addEventListener('click', pickNextQuestion);
+      document.getElementById('btn-speak').addEventListener('click', speakCurrentWord);
+
+      // Keyboard shortcuts in Quiz view
+      document.addEventListener('keydown', e => {
+        if (state.activeTab !== 'quiz') return;
+        const tag = document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (!state.answered) {
+          if (e.key === '1') handleAnswer('der');
+          else if (e.key === '2') handleAnswer('die');
+          else if (e.key === '3') handleAnswer('das');
+        } else {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pickNextQuestion();
+          }
+        }
+      });
+
+      // Single word form
+      document.getElementById('form-single-word').addEventListener('submit', e => {
+        e.preventDefault();
+        const article = document.getElementById('input-article').value;
+        const word = document.getElementById('input-word').value.trim();
+        const meaning = document.getElementById('input-meaning').value.trim();
+        if (!word) return;
+
+        const res = addWordsBatch([{ article, word, meaning }]);
+        if (res.added > 0) {
+          showToast(`"${article} ${word}" eklendi!`);
+          document.getElementById('input-word').value = '';
+          document.getElementById('input-meaning').value = '';
+          document.getElementById('input-word').focus();
+        } else {
+          showToast('Bu kelime zaten listende mevcut.');
+        }
+      });
+
+      // Bulk textarea preview
+      const bulkTextarea = document.getElementById('bulk-textarea');
+      bulkTextarea.addEventListener('input', () => {
+        const count = parseBulkLines(bulkTextarea.value).length;
+        document.getElementById('bulk-preview-info').textContent = `${count} geçerli satır algılandı`;
+      });
+
+      document.getElementById('btn-bulk-add').addEventListener('click', () => {
+        const parsed = parseBulkLines(bulkTextarea.value);
+        if (parsed.length === 0) {
+          showToast('Geçerli satır bulunamadı. Örn: der Tisch - Masa');
+          return;
+        }
+        const res = addWordsBatch(parsed);
+        bulkTextarea.value = '';
+        document.getElementById('bulk-preview-info').textContent = '0 geçerli satır algılandı';
+        showToast(`${res.added} kelime eklendi${res.skipped ? `, ${res.skipped} tekrar atlandı` : ''}.`);
+      });
+
+      // File upload (.txt / .csv)
+      document.getElementById('file-upload').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const text = ev.target.result;
+          const parsed = parseBulkLines(text);
+          if (parsed.length === 0) {
+            showToast('Dosyada uygun formatta kelime bulunamadı.');
+          } else {
+            const res = addWordsBatch(parsed);
+            showToast(`Dosyadan ${res.added} kelime yüklendi!`);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      // Word list search & filter
+      document.getElementById('search-words').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderWordList();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.wordFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+          });
+          btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          renderWordList();
+        });
+      });
+
+      // Delete single word (delegated)
+      document.getElementById('word-list-container').addEventListener('click', e => {
+        const btn = e.target.closest('.delete-word-btn');
+        if (!btn) return;
+        const id = btn.dataset.deleteId;
+        state.words = state.words.filter(w => w.id !== id);
+        if (state.currentQuestion && state.currentQuestion.id === id) {
+          state.currentQuestion = null;
+        }
+        saveState();
+        updateNavCount();
+        renderWordList();
+        showToast('Kelime silindi.');
+      });
+
+      // Export CSV
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        if (state.words.length === 0) {
+          showToast('İndirilecek kelime yok.');
+          return;
+        }
+        const rows = state.words.map(w => `${w.article},${w.word},${(w.meaning || '').replace(/,/g, ' ')}`);
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'almanca_kelimelerim.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Load sample words
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        const res = addWordsBatch(SAMPLE_WORDS);
+        showToast(res.added > 0 ? `${res.added} örnek kelime eklendi.` : 'Örnek kelimeler zaten listende.');
+      });
+
+      // Clear all modal
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-clear').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-clear').addEventListener('click', () => {
+        state.words = [];
+        state.currentStreak = 0;
+        state.bestStreak = 0;
+        state.currentQuestion = null;
+        saveState();
+        updateNavCount();
+        updateQuizScoreUI();
+        renderWordList();
+        document.getElementById('confirm-modal').classList.add('hidden');
+        showToast('Tüm kelimeler temizlendi.');
+      });
+
+      // Practice weak from stats
+      document.getElementById('btn-practice-weak').addEventListener('click', () => {
+        state.quizMode = 'weak';
+        document.getElementById('quiz-mode-select').value = 'weak';
+        state.currentQuestion = null;
+        switchTab('quiz');
+      });
+
+      // Init
+      loadState();
+      updateNavCount();
+      updateQuizScoreUI();
+      pickNextQuestion();
+    })();
+  </script>
+</body>
+</html>
