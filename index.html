@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#4f46e5" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='56' fill='white'%3Ed%C2%B3%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='56' fill='white'%3Ed%C2%B3%3C/text%3E%3C/svg%3E" />
-  <title>ArtikelLab — Almanca Artikel Çalışma Uygulaması</title>
+  <title>ArtikelLab — Almanca Çalışma Uygulaması</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,10 +22,10 @@
       -webkit-tap-highlight-color: transparent;
       padding-bottom: env(safe-area-inset-bottom);
     }
-    .article-btn {
+    .article-btn, .choice-btn {
       transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
-    .article-btn:active:not(:disabled) {
+    .article-btn:active:not(:disabled), .choice-btn:active:not(:disabled) {
       transform: scale(0.97);
     }
     @keyframes popIn {
@@ -35,6 +35,8 @@
     .pop-in {
       animation: popIn 0.2s ease-out forwards;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -48,7 +50,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">ArtikelLab</h1>
-          <p class="text-xs text-slate-500 hidden sm:block">der · die · das karışık alıştırma</p>
+          <p class="text-xs text-slate-500 hidden sm:block">Almanca A1/A2 Çalışma Stüdyosu</p>
         </div>
       </div>
 
@@ -67,13 +69,35 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
 
-    <!-- VIEW 1: QUIZ -->
-    <section id="view-quiz" class="space-y-5">
+    <!-- VIEW 1: QUIZ (ALL 6 TOPICS) -->
+    <section id="view-quiz" class="space-y-4">
+      <!-- Topic Selector Pills -->
+      <div class="flex flex-wrap items-center gap-2 pb-1" id="topic-bar">
+        <button data-topic="artikel" class="topic-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-indigo-600 text-white border-indigo-600 shadow-sm">
+          1. Artikeller
+        </button>
+        <button data-topic="praesens" class="topic-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          2. Fiil Çekimi (Präsens)
+        </button>
+        <button data-topic="past" class="topic-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          3. Geçmiş Zaman
+        </button>
+        <button data-topic="pronouns" class="topic-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          4. Zamirler (mich/mir)
+        </button>
+        <button data-topic="possessive" class="topic-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          5. İyelik (sein/ihr)
+        </button>
+        <button data-topic="imperativ" class="topic-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          6. Emir Kipi (Imperativ)
+        </button>
+      </div>
+
       <!-- Mode & Streak Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex items-center gap-2 flex-wrap">
+        <div id="artikel-mode-wrap" class="flex items-center gap-2 flex-wrap">
           <label for="quiz-mode-select" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mod:</label>
           <select id="quiz-mode-select" class="text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="all">Tüm Kelimeler (Karışık)</option>
@@ -81,6 +105,7 @@
             <option value="unseen">Henüz Sorulmayanlar</option>
           </select>
         </div>
+        <div id="grammar-topic-info" class="hidden text-xs sm:text-sm font-semibold text-indigo-700"></div>
 
         <div class="flex items-center gap-4 text-sm">
           <div class="flex items-center gap-1.5" title="Mevcut doğru seri">
@@ -94,7 +119,7 @@
         </div>
       </div>
 
-      <!-- Empty State (if mode has no matching words) -->
+      <!-- Empty State (for Artikel mode when filtered) -->
       <div id="quiz-empty-state" class="hidden bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm space-y-4">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">📚</div>
         <div>
@@ -111,20 +136,16 @@
         </div>
       </div>
 
-      <!-- Quiz Card -->
+      <!-- ARTIKEL QUIZ CARD -->
       <div id="quiz-card" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-        <!-- Top Meta -->
         <div class="flex items-center justify-between text-xs text-slate-500">
           <span id="quiz-word-badge" class="px-2.5 py-1 rounded-full bg-slate-100 font-medium text-slate-600">Kelime</span>
-          <div class="flex items-center gap-2">
-            <button id="btn-speak" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" title="Almanca telaffuzu dinle">
-              <span>🔊</span>
+          <button id="btn-speak" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+            <span>🔊</span>
               <span>Dinle</span>
-            </button>
-          </div>
+          </button>
         </div>
 
-        <!-- Word Display -->
         <div class="text-center py-4 space-y-2">
           <div class="flex items-center justify-center gap-3 flex-wrap">
             <span id="quiz-revealed-article" class="hidden text-3xl sm:text-4xl font-extrabold px-3 py-1 rounded-xl pop-in"></span>
@@ -133,25 +154,21 @@
           <p id="quiz-meaning" class="text-sm sm:text-base text-slate-500 font-medium min-h-[1.5rem]">Masa</p>
         </div>
 
-        <!-- Article Choice Buttons -->
         <div class="grid grid-cols-3 gap-3 sm:gap-4">
           <button data-article="der" class="article-btn group flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-2xl border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100 hover:border-sky-400 text-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
             <span class="text-xl sm:text-2xl font-extrabold">der</span>
             <span class="text-[11px] font-medium text-sky-600 mt-1">Eril (1)</span>
           </button>
-
           <button data-article="die" class="article-btn group flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 hover:border-rose-400 text-rose-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
             <span class="text-xl sm:text-2xl font-extrabold">die</span>
             <span class="text-[11px] font-medium text-rose-600 mt-1">Dişil (2)</span>
           </button>
-
           <button data-article="das" class="article-btn group flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 hover:border-emerald-400 text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <span class="text-xl sm:text-2xl font-extrabold">das</span>
             <span class="text-[11px] font-medium text-emerald-600 mt-1">Nötr (3)</span>
           </button>
         </div>
 
-        <!-- Feedback & Next Button -->
         <div id="quiz-feedback" class="hidden rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 pop-in">
           <div class="flex items-center gap-3 text-center sm:text-left">
             <span id="quiz-feedback-icon" class="text-2xl"></span>
@@ -165,7 +182,6 @@
           </button>
         </div>
 
-        <!-- Keyboard Shortcut Hint -->
         <p class="text-center text-xs text-slate-400">
           Kısayollar: <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">1</kbd> der ·
           <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">2</kbd> die ·
@@ -173,19 +189,55 @@
           <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">Enter</kbd> sonraki
         </p>
       </div>
+
+      <!-- GRAMMAR QUIZ CARD (Topics 2-6) -->
+      <div id="grammar-card" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span id="grammar-badge" class="px-2.5 py-1 rounded-full bg-indigo-50 font-semibold text-indigo-700">Konu</span>
+          <button id="btn-speak-grammar" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+            <span>🔊</span>
+              <span>Dinle</span>
+          </button>
+        </div>
+
+        <div class="text-center py-3 space-y-2.5">
+          <p id="grammar-subprompt" class="text-xs sm:text-sm font-semibold uppercase tracking-wide text-indigo-600"></p>
+          <h2 id="grammar-prompt" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug break-words"></h2>
+          <p id="grammar-hint" class="text-sm text-slate-500 font-medium min-h-[1.25rem]"></p>
+        </div>
+
+        <div id="grammar-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div id="grammar-feedback" class="hidden rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 pop-in">
+          <div class="flex items-center gap-3 text-center sm:text-left">
+            <span id="grammar-feedback-icon" class="text-2xl"></span>
+            <div>
+              <p id="grammar-feedback-title" class="font-bold text-sm sm:text-base"></p>
+              <p id="grammar-feedback-sub" class="text-xs sm:text-sm opacity-90"></p>
+            </div>
+          </div>
+          <button id="btn-next-grammar" class="w-full sm:w-auto px-5 py-2.5 rounded-xl font-semibold text-sm bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+            Sonraki Soru →
+          </button>
+        </div>
+
+        <p class="text-center text-xs text-slate-400">
+          Kısayollar: <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">1</kbd>-<kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">4</kbd> seçenek ·
+          <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">Enter</kbd> sonraki
+        </p>
+      </div>
     </section>
 
     <!-- VIEW 2: WORDS & UPLOAD -->
     <section id="view-words" class="hidden space-y-6">
-      <!-- Add / Upload Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Single Word Form -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">Tek Kelime Ekle</h2>
             <p class="text-xs text-slate-500 mt-0.5">Çalışmak istediğin kelimeyi hızlıca ekle.</p>
           </div>
-
           <form id="form-single-word" class="space-y-3">
             <div class="grid grid-cols-3 gap-2">
               <div>
@@ -201,19 +253,16 @@
                 <input id="input-word" type="text" required placeholder="Örn: Apfel" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
             </div>
-
             <div>
               <label for="input-meaning" class="block text-xs font-semibold text-slate-600 mb-1">Türkçe Anlamı <span class="font-normal text-slate-400">(isteğe bağlı)</span></label>
               <input id="input-meaning" type="text" placeholder="Örn: Elma" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
-
             <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
               + Listeye Ekle
             </button>
           </form>
         </div>
 
-        <!-- Bulk Paste & File Upload -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -225,9 +274,7 @@
             </label>
             <input id="file-upload" type="file" accept=".txt,.csv" class="hidden" />
           </div>
-
-          <textarea id="bulk-textarea" rows="4" placeholder="Örnek formatlar:&#10;der Hund - Köpek&#10;die Katze, Kedi&#10;das Fenster" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-
+          <textarea id="bulk-textarea" rows="4" placeholder="Örnek formatlar:&#10;der,Kurs,kurs&#10;die Katze, Kedi&#10;das Fenster" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           <div class="flex items-center justify-between gap-2">
             <span id="bulk-preview-info" class="text-xs text-slate-500">0 geçerli satır algılandı</span>
             <button id="btn-bulk-add" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
@@ -237,7 +284,6 @@
         </div>
       </div>
 
-      <!-- Word List & Management -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-wrap">
@@ -249,40 +295,29 @@
               <button data-filter="das" class="filter-btn px-2.5 py-1 rounded-lg text-emerald-700 hover:bg-white/60">das</button>
             </div>
           </div>
-
           <div class="flex items-center gap-2">
-            <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-              ⬇ CSV İndir
-            </button>
-            <button id="btn-load-sample" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
-              + Örnek Kelimeler
-            </button>
-            <button id="btn-clear-all" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
-              Listeyi Temizle
-            </button>
+            <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">⬇ CSV İndir</button>
+            <button id="btn-load-sample" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">+ Örnek Kelimeler</button>
+            <button id="btn-clear-all" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Listeyi Temizle</button>
           </div>
         </div>
-
-        <div id="word-list-container" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="word-list-container" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto"></div>
       </div>
     </section>
 
     <!-- VIEW 3: STATS -->
     <section id="view-stats" class="hidden space-y-5">
-      <!-- Summary Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-semibold text-slate-500">Toplam Kelime</p>
           <p id="stat-total-words" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500">Çözülen Soru</p>
+          <p class="text-xs font-semibold text-slate-500">Çözülen Artikel</p>
           <p id="stat-total-answered" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500">Genel Başarı</p>
+          <p class="text-xs font-semibold text-slate-500">Artikel Başarısı</p>
           <p id="stat-accuracy" class="text-2xl font-extrabold text-emerald-600 mt-1">%0</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -291,41 +326,24 @@
         </div>
       </div>
 
-      <!-- Article Breakdown -->
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <h2 class="text-base font-bold text-slate-900">Artikel Bazlı Başarı</h2>
         <div class="space-y-3">
           <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-sky-700">der (Eril)</span>
-              <span id="stat-der-text" class="text-slate-600">0 / 0 (%0)</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div id="stat-der-bar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
+            <div class="flex justify-between text-xs font-semibold mb-1"><span class="text-sky-700">der (Eril)</span><span id="stat-der-text" class="text-slate-600">0 / 0 (%0)</span></div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="stat-der-bar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
           </div>
           <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-rose-700">die (Dişil)</span>
-              <span id="stat-die-text" class="text-slate-600">0 / 0 (%0)</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div id="stat-die-bar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
+            <div class="flex justify-between text-xs font-semibold mb-1"><span class="text-rose-700">die (Dişil)</span><span id="stat-die-text" class="text-slate-600">0 / 0 (%0)</span></div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="stat-die-bar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
           </div>
           <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-emerald-700">das (Nötr)</span>
-              <span id="stat-das-text" class="text-slate-600">0 / 0 (%0)</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div id="stat-das-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
+            <div class="flex justify-between text-xs font-semibold mb-1"><span class="text-emerald-700">das (Nötr)</span><span id="stat-das-text" class="text-slate-600">0 / 0 (%0)</span></div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="stat-das-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
           </div>
         </div>
       </div>
 
-      <!-- Most Missed Words -->
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -336,15 +354,13 @@
             Hatalılarla Quiz Yap
           </button>
         </div>
-        <div id="weak-words-list" class="divide-y divide-slate-100">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="weak-words-list" class="divide-y divide-slate-100"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- Confirm Modal (Replaces window.confirm) -->
+  <!-- Confirm Modal -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 pop-in">
       <h3 class="text-base font-bold text-slate-900">Listeyi Temizle</h3>
@@ -356,7 +372,7 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg pop-in"></div>
 
   <script>
@@ -378,6 +394,87 @@
         { id: 'w12', article: 'das', word: 'Fenster', meaning: 'Pencere', correct: 0, wrong: 0 }
       ];
 
+      // 204 A1 Verbs from teacher's wordlist
+      const VERBS_DATA = [{"inf": "ansehen", "tr": "bakmak / izlemek", "forms": {"ich": "sehe an", "du": "siehst an", "er/sie/es": "sieht an", "wir": "sehen an", "ihr": "seht an", "sie/Sie": "sehen an"}}, {"inf": "hören", "tr": "dinlemek / duymak", "forms": {"ich": "höre", "du": "hörst", "er/sie/es": "hört", "wir": "hören", "ihr": "hört", "sie/Sie": "hören"}}, {"inf": "ankreuzen", "tr": "işaretlemek (çarpı ile)", "forms": {"ich": "kreuze an", "du": "kreuzt an", "er/sie/es": "kreuzt an", "wir": "kreuzen an", "ihr": "kreuzt an", "sie/Sie": "kreuzen an"}}, {"inf": "zuordnen", "tr": "eşleştirmek", "forms": {"ich": "ordne zu", "du": "ordnest zu", "er/sie/es": "ordnet zu", "wir": "ordnen zu", "ihr": "ordnet zu", "sie/Sie": "ordnen zu"}}, {"inf": "ergänzen", "tr": "tamamlamak", "forms": {"ich": "ergänze", "du": "ergänzt", "er/sie/es": "ergänzt", "wir": "ergänzen", "ihr": "ergänzt", "sie/Sie": "ergänzen"}}, {"inf": "machen", "tr": "yapmak", "forms": {"ich": "mache", "du": "machst", "er/sie/es": "macht", "wir": "machen", "ihr": "macht", "sie/Sie": "machen"}}, {"inf": "sprechen", "tr": "konuşmak", "forms": {"ich": "spreche", "du": "sprichst", "er/sie/es": "spricht", "wir": "sprechen", "ihr": "sprecht", "sie/Sie": "sprechen"}}, {"inf": "lesen", "tr": "okumak", "forms": {"ich": "lese", "du": "liest", "er/sie/es": "liest", "wir": "lesen", "ihr": "lest", "sie/Sie": "lesen"}}, {"inf": "spielen", "tr": "oynamak / çalmak", "forms": {"ich": "spiele", "du": "spielst", "er/sie/es": "spielt", "wir": "spielen", "ihr": "spielt", "sie/Sie": "spielen"}}, {"inf": "suchen", "tr": "aramak", "forms": {"ich": "suche", "du": "suchst", "er/sie/es": "sucht", "wir": "suchen", "ihr": "sucht", "sie/Sie": "suchen"}}, {"inf": "zeigen", "tr": "göstermek", "forms": {"ich": "zeige", "du": "zeigst", "er/sie/es": "zeigt", "wir": "zeigen", "ihr": "zeigt", "sie/Sie": "zeigen"}}, {"inf": "fragen", "tr": "sormak", "forms": {"ich": "frage", "du": "fragst", "er/sie/es": "fragt", "wir": "fragen", "ihr": "fragt", "sie/Sie": "fragen"}}, {"inf": "markieren", "tr": "işaretlemek", "forms": {"ich": "markiere", "du": "markierst", "er/sie/es": "markiert", "wir": "markieren", "ihr": "markiert", "sie/Sie": "markieren"}}, {"inf": "nachsprechen", "tr": "tekrar etmek (söyleneni)", "forms": {"ich": "spreche nach", "du": "sprichst nach", "er/sie/es": "spricht nach", "wir": "sprechen nach", "ihr": "sprecht nach", "sie/Sie": "sprechen nach"}}, {"inf": "raten", "tr": "tahmin etmek", "forms": {"ich": "rate", "du": "rätst", "er/sie/es": "rät", "wir": "raten", "ihr": "ratet", "sie/Sie": "raten"}}, {"inf": "meinen", "tr": "düşünmek / kastetmek", "forms": {"ich": "meine", "du": "meinst", "er/sie/es": "meint", "wir": "meinen", "ihr": "meint", "sie/Sie": "meinen"}}, {"inf": "sagen", "tr": "söylemek", "forms": {"ich": "sage", "du": "sagst", "er/sie/es": "sagt", "wir": "sagen", "ihr": "sagt", "sie/Sie": "sagen"}}, {"inf": "notieren", "tr": "not almak", "forms": {"ich": "notiere", "du": "notierst", "er/sie/es": "notiert", "wir": "notieren", "ihr": "notiert", "sie/Sie": "notieren"}}, {"inf": "vergleichen", "tr": "karşılaştırmak", "forms": {"ich": "vergleiche", "du": "vergleichst", "er/sie/es": "vergleicht", "wir": "vergleichen", "ihr": "vergleicht", "sie/Sie": "vergleichen"}}, {"inf": "schreiben", "tr": "yazmak", "forms": {"ich": "schreibe", "du": "schreibst", "er/sie/es": "schreibt", "wir": "schreiben", "ihr": "schreibt", "sie/Sie": "schreiben"}}, {"inf": "variieren", "tr": "değiştirmek / çeşitlendirmek", "forms": {"ich": "variiere", "du": "variierst", "er/sie/es": "variiert", "wir": "variieren", "ihr": "variiert", "sie/Sie": "variieren"}}, {"inf": "erzählen", "tr": "anlatmak", "forms": {"ich": "erzähle", "du": "erzählst", "er/sie/es": "erzählt", "wir": "erzählen", "ihr": "erzählt", "sie/Sie": "erzählen"}}, {"inf": "arbeiten", "tr": "çalışmak", "forms": {"ich": "arbeite", "du": "arbeitest", "er/sie/es": "arbeitet", "wir": "arbeiten", "ihr": "arbeitet", "sie/Sie": "arbeiten"}}, {"inf": "zeichnen", "tr": "çizmek", "forms": {"ich": "zeichne", "du": "zeichnest", "er/sie/es": "zeichnet", "wir": "zeichnen", "ihr": "zeichnet", "sie/Sie": "zeichnen"}}, {"inf": "verbinden", "tr": "bağlamak / birleştirmek", "forms": {"ich": "verbinde", "du": "verbindest", "er/sie/es": "verbindet", "wir": "verbinden", "ihr": "verbindet", "sie/Sie": "verbinden"}}, {"inf": "antworten", "tr": "cevap vermek", "forms": {"ich": "antworte", "du": "antwortest", "er/sie/es": "antwortet", "wir": "antworten", "ihr": "antwortet", "sie/Sie": "antworten"}}, {"inf": "heißen", "tr": "adı ... olmak", "forms": {"ich": "heiße", "du": "heißt", "er/sie/es": "heißt", "wir": "heißen", "ihr": "heißt", "sie/Sie": "heißen"}}, {"inf": "sein", "tr": "olmak", "forms": {"ich": "bin", "du": "bist", "er/sie/es": "ist", "wir": "sind", "ihr": "seid", "sie/Sie": "sind"}}, {"inf": "wissen", "tr": "bilmek", "forms": {"ich": "weiß", "du": "weißt", "er/sie/es": "weiß", "wir": "wissen", "ihr": "wisst", "sie/Sie": "wissen"}}, {"inf": "kommen", "tr": "gelmek", "forms": {"ich": "komme", "du": "kommst", "er/sie/es": "kommt", "wir": "kommen", "ihr": "kommt", "sie/Sie": "kommen"}}, {"inf": "buchstabieren", "tr": "harf harf söylemek / hecelemek", "forms": {"ich": "buchstabiere", "du": "buchstabierst", "er/sie/es": "buchstabiert", "wir": "buchstabieren", "ihr": "buchstabiert", "sie/Sie": "buchstabieren"}}, {"inf": "da sein", "tr": "orada / burada olmak", "forms": {"ich": "bin da", "du": "bist da", "er/sie/es": "ist da", "wir": "sind da", "ihr": "seid da", "sie/Sie": "sind da"}}, {"inf": "lernen", "tr": "öğrenmek", "forms": {"ich": "lerne", "du": "lernst", "er/sie/es": "lernt", "wir": "lernen", "ihr": "lernt", "sie/Sie": "lernen"}}, {"inf": "haben", "tr": "sahip olmak", "forms": {"ich": "habe", "du": "hast", "er/sie/es": "hat", "wir": "haben", "ihr": "habt", "sie/Sie": "haben"}}, {"inf": "leben", "tr": "yaşamak", "forms": {"ich": "lebe", "du": "lebst", "er/sie/es": "lebt", "wir": "leben", "ihr": "lebt", "sie/Sie": "leben"}}, {"inf": "wohnen", "tr": "oturmak / ikamet etmek", "forms": {"ich": "wohne", "du": "wohnst", "er/sie/es": "wohnt", "wir": "wohnen", "ihr": "wohnt", "sie/Sie": "wohnen"}}, {"inf": "liegen", "tr": "yatmak / bulunmak", "forms": {"ich": "liege", "du": "liegst", "er/sie/es": "liegt", "wir": "liegen", "ihr": "liegt", "sie/Sie": "liegen"}}, {"inf": "kennen", "tr": "tanımak / bilmek", "forms": {"ich": "kenne", "du": "kennst", "er/sie/es": "kennt", "wir": "kennen", "ihr": "kennt", "sie/Sie": "kennen"}}, {"inf": "brauchen", "tr": "ihtiyaç duymak", "forms": {"ich": "brauche", "du": "brauchst", "er/sie/es": "braucht", "wir": "brauchen", "ihr": "braucht", "sie/Sie": "brauchen"}}, {"inf": "kaufen", "tr": "satın almak", "forms": {"ich": "kaufe", "du": "kaufst", "er/sie/es": "kauft", "wir": "kaufen", "ihr": "kauft", "sie/Sie": "kaufen"}}, {"inf": "einkaufen", "tr": "alışveriş yapmak", "forms": {"ich": "kaufe ein", "du": "kaufst ein", "er/sie/es": "kauft ein", "wir": "kaufen ein", "ihr": "kauft ein", "sie/Sie": "kaufen ein"}}, {"inf": "verkaufen", "tr": "satmak", "forms": {"ich": "verkaufe", "du": "verkaufst", "er/sie/es": "verkauft", "wir": "verkaufen", "ihr": "verkauft", "sie/Sie": "verkaufen"}}, {"inf": "helfen", "tr": "yardım etmek", "forms": {"ich": "helfe", "du": "hilfst", "er/sie/es": "hilft", "wir": "helfen", "ihr": "helft", "sie/Sie": "helfen"}}, {"inf": "kosten", "tr": "(fiyatı) tutmak", "forms": {"ich": "koste", "du": "kostest", "er/sie/es": "kostet", "wir": "kosten", "ihr": "kostet", "sie/Sie": "kosten"}}, {"inf": "essen", "tr": "yemek yemek", "forms": {"ich": "esse", "du": "isst", "er/sie/es": "isst", "wir": "essen", "ihr": "esst", "sie/Sie": "essen"}}, {"inf": "kochen", "tr": "pişirmek / yemek yapmak", "forms": {"ich": "koche", "du": "kochst", "er/sie/es": "kocht", "wir": "kochen", "ihr": "kocht", "sie/Sie": "kochen"}}, {"inf": "backen", "tr": "fırında pişirmek", "forms": {"ich": "backe", "du": "backst", "er/sie/es": "backt", "wir": "backen", "ihr": "backt", "sie/Sie": "backen"}}, {"inf": "schmecken", "tr": "tadı ... olmak", "forms": {"ich": "schmecke", "du": "schmeckst", "er/sie/es": "schmeckt", "wir": "schmecken", "ihr": "schmeckt", "sie/Sie": "schmecken"}}, {"inf": "trinken", "tr": "içmek", "forms": {"ich": "trinke", "du": "trinkst", "er/sie/es": "trinkt", "wir": "trinken", "ihr": "trinkt", "sie/Sie": "trinken"}}, {"inf": "studieren", "tr": "üniversitede okumak", "forms": {"ich": "studiere", "du": "studierst", "er/sie/es": "studiert", "wir": "studieren", "ihr": "studiert", "sie/Sie": "studieren"}}, {"inf": "reichen", "tr": "yetmek", "forms": {"ich": "reiche", "du": "reichst", "er/sie/es": "reicht", "wir": "reichen", "ihr": "reicht", "sie/Sie": "reichen"}}, {"inf": "gefallen", "tr": "hoşuna gitmek", "forms": {"ich": "gefalle", "du": "gefällst", "er/sie/es": "gefällt", "wir": "gefallen", "ihr": "gefallt", "sie/Sie": "gefallen"}}, {"inf": "vermieten", "tr": "kiraya vermek", "forms": {"ich": "vermiete", "du": "vermietest", "er/sie/es": "vermietet", "wir": "vermieten", "ihr": "vermietet", "sie/Sie": "vermieten"}}, {"inf": "bezahlen", "tr": "ödemek", "forms": {"ich": "bezahle", "du": "bezahlst", "er/sie/es": "bezahlt", "wir": "bezahlen", "ihr": "bezahlt", "sie/Sie": "bezahlen"}}, {"inf": "lieben", "tr": "sevmek", "forms": {"ich": "liebe", "du": "liebst", "er/sie/es": "liebt", "wir": "lieben", "ihr": "liebt", "sie/Sie": "lieben"}}, {"inf": "glauben", "tr": "inanmak / sanmak", "forms": {"ich": "glaube", "du": "glaubst", "er/sie/es": "glaubt", "wir": "glauben", "ihr": "glaubt", "sie/Sie": "glauben"}}, {"inf": "frühstücken", "tr": "kahvaltı yapmak", "forms": {"ich": "frühstücke", "du": "frühstückst", "er/sie/es": "frühstückt", "wir": "frühstücken", "ihr": "frühstückt", "sie/Sie": "frühstücken"}}, {"inf": "spazieren gehen", "tr": "yürüyüşe çıkmak", "forms": {"ich": "gehe spazieren", "du": "gehst spazieren", "er/sie/es": "geht spazieren", "wir": "gehen spazieren", "ihr": "geht spazieren", "sie/Sie": "gehen spazieren"}}, {"inf": "aufräumen", "tr": "toplamak / düzenlemek", "forms": {"ich": "räume auf", "du": "räumst auf", "er/sie/es": "räumt auf", "wir": "räumen auf", "ihr": "räumt auf", "sie/Sie": "räumen auf"}}, {"inf": "aufstehen", "tr": "kalkmak", "forms": {"ich": "stehe auf", "du": "stehst auf", "er/sie/es": "steht auf", "wir": "stehen auf", "ihr": "steht auf", "sie/Sie": "stehen auf"}}, {"inf": "fernsehen", "tr": "televizyon izlemek", "forms": {"ich": "sehe fern", "du": "siehst fern", "er/sie/es": "sieht fern", "wir": "sehen fern", "ihr": "seht fern", "sie/Sie": "sehen fern"}}, {"inf": "anfangen", "tr": "başlamak", "forms": {"ich": "fange an", "du": "fängst an", "er/sie/es": "fängt an", "wir": "fangen an", "ihr": "fangt an", "sie/Sie": "fangen an"}}, {"inf": "passen", "tr": "uymak / yakışmak", "forms": {"ich": "passe", "du": "passt", "er/sie/es": "passt", "wir": "passen", "ihr": "passt", "sie/Sie": "passen"}}, {"inf": "schlafen", "tr": "uyumak", "forms": {"ich": "schlafe", "du": "schläfst", "er/sie/es": "schläft", "wir": "schlafen", "ihr": "schlaft", "sie/Sie": "schlafen"}}, {"inf": "chatten", "tr": "sohbet etmek (internette)", "forms": {"ich": "chatte", "du": "chattest", "er/sie/es": "chattet", "wir": "chatten", "ihr": "chattet", "sie/Sie": "chatten"}}, {"inf": "kennenlernen", "tr": "tanışmak / tanımak", "forms": {"ich": "lerne kennen", "du": "lernst kennen", "er/sie/es": "lernt kennen", "wir": "lernen kennen", "ihr": "lernt kennen", "sie/Sie": "lernen kennen"}}, {"inf": "wecken", "tr": "uyandırmak", "forms": {"ich": "wecke", "du": "weckst", "er/sie/es": "weckt", "wir": "wecken", "ihr": "weckt", "sie/Sie": "wecken"}}, {"inf": "üben", "tr": "alıştırma yapmak", "forms": {"ich": "übe", "du": "übst", "er/sie/es": "übt", "wir": "üben", "ihr": "übt", "sie/Sie": "üben"}}, {"inf": "malen", "tr": "resim yapmak / boyamak", "forms": {"ich": "male", "du": "malst", "er/sie/es": "malt", "wir": "malen", "ihr": "malt", "sie/Sie": "malen"}}, {"inf": "schwimmen", "tr": "yüzmek", "forms": {"ich": "schwimme", "du": "schwimmst", "er/sie/es": "schwimmt", "wir": "schwimmen", "ihr": "schwimmt", "sie/Sie": "schwimmen"}}, {"inf": "singen", "tr": "şarkı söylemek", "forms": {"ich": "singe", "du": "singst", "er/sie/es": "singt", "wir": "singen", "ihr": "singt", "sie/Sie": "singen"}}, {"inf": "tanzen", "tr": "dans etmek", "forms": {"ich": "tanze", "du": "tanzt", "er/sie/es": "tanzt", "wir": "tanzen", "ihr": "tanzt", "sie/Sie": "tanzen"}}, {"inf": "fotografieren", "tr": "fotoğraf çekmek", "forms": {"ich": "fotografiere", "du": "fotografierst", "er/sie/es": "fotografiert", "wir": "fotografieren", "ihr": "fotografiert", "sie/Sie": "fotografieren"}}, {"inf": "putzen", "tr": "temizlemek", "forms": {"ich": "putze", "du": "putzt", "er/sie/es": "putzt", "wir": "putzen", "ihr": "putzt", "sie/Sie": "putzen"}}, {"inf": "spülen", "tr": "bulaşık yıkamak / durulamak", "forms": {"ich": "spüle", "du": "spülst", "er/sie/es": "spült", "wir": "spülen", "ihr": "spült", "sie/Sie": "spülen"}}, {"inf": "waschen", "tr": "yıkamak", "forms": {"ich": "wasche", "du": "wäschst", "er/sie/es": "wäscht", "wir": "waschen", "ihr": "wascht", "sie/Sie": "waschen"}}, {"inf": "joggen", "tr": "koşu yapmak", "forms": {"ich": "jogge", "du": "joggst", "er/sie/es": "joggt", "wir": "joggen", "ihr": "joggt", "sie/Sie": "joggen"}}, {"inf": "treffen", "tr": "buluşmak / rastlamak", "forms": {"ich": "treffe", "du": "triffst", "er/sie/es": "trifft", "wir": "treffen", "ihr": "trefft", "sie/Sie": "treffen"}}, {"inf": "besuchen", "tr": "ziyaret etmek", "forms": {"ich": "besuche", "du": "besuchst", "er/sie/es": "besucht", "wir": "besuchen", "ihr": "besucht", "sie/Sie": "besuchen"}}, {"inf": "besichtigen", "tr": "gezmek / görmek (bir yeri)", "forms": {"ich": "besichtige", "du": "besichtigst", "er/sie/es": "besichtigt", "wir": "besichtigen", "ihr": "besichtigt", "sie/Sie": "besichtigen"}}, {"inf": "telefonieren", "tr": "telefonla konuşmak", "forms": {"ich": "telefoniere", "du": "telefonierst", "er/sie/es": "telefoniert", "wir": "telefonieren", "ihr": "telefoniert", "sie/Sie": "telefonieren"}}, {"inf": "wandern", "tr": "doğa yürüyüşü yapmak", "forms": {"ich": "wandere", "du": "wanderst", "er/sie/es": "wandert", "wir": "wandern", "ihr": "wandert", "sie/Sie": "wandern"}}, {"inf": "reisen", "tr": "seyahat etmek", "forms": {"ich": "reise", "du": "reist", "er/sie/es": "reist", "wir": "reisen", "ihr": "reist", "sie/Sie": "reisen"}}, {"inf": "scheinen", "tr": "parlamak / görünmek", "forms": {"ich": "scheine", "du": "scheinst", "er/sie/es": "scheint", "wir": "scheinen", "ihr": "scheint", "sie/Sie": "scheinen"}}, {"inf": "losgehen", "tr": "yola çıkmak / başlamak", "forms": {"ich": "gehe los", "du": "gehst los", "er/sie/es": "geht los", "wir": "gehen los", "ihr": "geht los", "sie/Sie": "gehen los"}}, {"inf": "vergessen", "tr": "unutmak", "forms": {"ich": "vergesse", "du": "vergisst", "er/sie/es": "vergisst", "wir": "vergessen", "ihr": "vergesst", "sie/Sie": "vergessen"}}, {"inf": "bringen", "tr": "getirmek", "forms": {"ich": "bringe", "du": "bringst", "er/sie/es": "bringt", "wir": "bringen", "ihr": "bringt", "sie/Sie": "bringen"}}, {"inf": "steigen", "tr": "tırmanmak / yükselmek", "forms": {"ich": "steige", "du": "steigst", "er/sie/es": "steigt", "wir": "steigen", "ihr": "steigt", "sie/Sie": "steigen"}}, {"inf": "bleiben", "tr": "kalmak", "forms": {"ich": "bleibe", "du": "bleibst", "er/sie/es": "bleibt", "wir": "bleiben", "ihr": "bleibt", "sie/Sie": "bleiben"}}, {"inf": "nehmen", "tr": "almak", "forms": {"ich": "nehme", "du": "nimmst", "er/sie/es": "nimmt", "wir": "nehmen", "ihr": "nehmt", "sie/Sie": "nehmen"}}, {"inf": "möchten", "tr": "istemek (kibarca)", "forms": {"ich": "möchte", "du": "möchtest", "er/sie/es": "möchte", "wir": "möchten", "ihr": "möchtet", "sie/Sie": "möchten"}}, {"inf": "fahren", "tr": "(araçla) gitmek / sürmek", "forms": {"ich": "fahre", "du": "fährst", "er/sie/es": "fährt", "wir": "fahren", "ihr": "fahrt", "sie/Sie": "fahren"}}, {"inf": "grillen", "tr": "mangal yapmak", "forms": {"ich": "grille", "du": "grillst", "er/sie/es": "grillt", "wir": "grillen", "ihr": "grillt", "sie/Sie": "grillen"}}, {"inf": "surfen", "tr": "sörf yapmak", "forms": {"ich": "surfe", "du": "surfst", "er/sie/es": "surft", "wir": "surfen", "ihr": "surft", "sie/Sie": "surfen"}}, {"inf": "klettern", "tr": "tırmanmak", "forms": {"ich": "klettere", "du": "kletterst", "er/sie/es": "klettert", "wir": "klettern", "ihr": "klettert", "sie/Sie": "klettern"}}, {"inf": "sammeln", "tr": "toplamak / biriktirmek", "forms": {"ich": "sammle", "du": "sammelst", "er/sie/es": "sammelt", "wir": "sammeln", "ihr": "sammelt", "sie/Sie": "sammeln"}}, {"inf": "Schlittschuh laufen", "tr": "buz pateni yapmak", "forms": {"ich": "laufe Schlittschuh", "du": "läufst Schlittschuh", "er/sie/es": "läuft Schlittschuh", "wir": "laufen Schlittschuh", "ihr": "lauft Schlittschuh", "sie/Sie": "laufen Schlittschuh"}}, {"inf": "schicken", "tr": "göndermek", "forms": {"ich": "schicke", "du": "schickst", "er/sie/es": "schickt", "wir": "schicken", "ihr": "schickt", "sie/Sie": "schicken"}}, {"inf": "funktionieren", "tr": "çalışmak (cihaz)", "forms": {"ich": "funktioniere", "du": "funktionierst", "er/sie/es": "funktioniert", "wir": "funktionieren", "ihr": "funktioniert", "sie/Sie": "funktionieren"}}, {"inf": "aussehen", "tr": "görünmek", "forms": {"ich": "sehe aus", "du": "siehst aus", "er/sie/es": "sieht aus", "wir": "sehen aus", "ihr": "seht aus", "sie/Sie": "sehen aus"}}, {"inf": "stimmen", "tr": "doğru olmak", "forms": {"ich": "stimme", "du": "stimmst", "er/sie/es": "stimmt", "wir": "stimmen", "ihr": "stimmt", "sie/Sie": "stimmen"}}, {"inf": "reiten", "tr": "ata binmek", "forms": {"ich": "reite", "du": "reitest", "er/sie/es": "reitet", "wir": "reiten", "ihr": "reitet", "sie/Sie": "reiten"}}, {"inf": "finden", "tr": "bulmak / düşünmek", "forms": {"ich": "finde", "du": "findest", "er/sie/es": "findet", "wir": "finden", "ihr": "findet", "sie/Sie": "finden"}}, {"inf": "dauern", "tr": "sürmek (zaman)", "forms": {"ich": "dauere", "du": "dauerst", "er/sie/es": "dauert", "wir": "dauern", "ihr": "dauert", "sie/Sie": "dauern"}}, {"inf": "heiraten", "tr": "evlenmek", "forms": {"ich": "heirate", "du": "heiratest", "er/sie/es": "heiratet", "wir": "heiraten", "ihr": "heiratet", "sie/Sie": "heiraten"}}, {"inf": "bekommen", "tr": "almak / elde etmek", "forms": {"ich": "bekomme", "du": "bekommst", "er/sie/es": "bekommt", "wir": "bekommen", "ihr": "bekommt", "sie/Sie": "bekommen"}}, {"inf": "anbieten", "tr": "teklif etmek / sunmak", "forms": {"ich": "biete an", "du": "bietest an", "er/sie/es": "bietet an", "wir": "bieten an", "ihr": "bietet an", "sie/Sie": "bieten an"}}, {"inf": "zahlen", "tr": "ödemek", "forms": {"ich": "zahle", "du": "zahlst", "er/sie/es": "zahlt", "wir": "zahlen", "ihr": "zahlt", "sie/Sie": "zahlen"}}, {"inf": "mitkommen", "tr": "birlikte gelmek", "forms": {"ich": "komme mit", "du": "kommst mit", "er/sie/es": "kommt mit", "wir": "kommen mit", "ihr": "kommt mit", "sie/Sie": "kommen mit"}}, {"inf": "mieten", "tr": "kiralamak", "forms": {"ich": "miete", "du": "mietest", "er/sie/es": "mietet", "wir": "mieten", "ihr": "mietet", "sie/Sie": "mieten"}}, {"inf": "ausfüllen", "tr": "doldurmak (form)", "forms": {"ich": "fülle aus", "du": "füllst aus", "er/sie/es": "füllt aus", "wir": "füllen aus", "ihr": "füllt aus", "sie/Sie": "füllen aus"}}, {"inf": "mitbringen", "tr": "yanında getirmek", "forms": {"ich": "bringe mit", "du": "bringst mit", "er/sie/es": "bringt mit", "wir": "bringen mit", "ihr": "bringt mit", "sie/Sie": "bringen mit"}}, {"inf": "auswählen", "tr": "seçmek", "forms": {"ich": "wähle aus", "du": "wählst aus", "er/sie/es": "wählt aus", "wir": "wählen aus", "ihr": "wählt aus", "sie/Sie": "wählen aus"}}, {"inf": "wählen", "tr": "seçmek / oy vermek", "forms": {"ich": "wähle", "du": "wählst", "er/sie/es": "wählt", "wir": "wählen", "ihr": "wählt", "sie/Sie": "wählen"}}, {"inf": "abholen", "tr": "alıp getirmek / karşılamak", "forms": {"ich": "hole ab", "du": "holst ab", "er/sie/es": "holt ab", "wir": "holen ab", "ihr": "holt ab", "sie/Sie": "holen ab"}}, {"inf": "erklären", "tr": "açıklamak", "forms": {"ich": "erkläre", "du": "erklärst", "er/sie/es": "erklärt", "wir": "erklären", "ihr": "erklärt", "sie/Sie": "erklären"}}, {"inf": "ausmachen", "tr": "kapatmak (ışık, cihaz)", "forms": {"ich": "mache aus", "du": "machst aus", "er/sie/es": "macht aus", "wir": "machen aus", "ihr": "macht aus", "sie/Sie": "machen aus"}}, {"inf": "anmachen", "tr": "açmak (ışık, cihaz)", "forms": {"ich": "mache an", "du": "machst an", "er/sie/es": "macht an", "wir": "machen an", "ihr": "macht an", "sie/Sie": "machen an"}}, {"inf": "aufmachen", "tr": "açmak", "forms": {"ich": "mache auf", "du": "machst auf", "er/sie/es": "macht auf", "wir": "machen auf", "ihr": "macht auf", "sie/Sie": "machen auf"}}, {"inf": "zumachen", "tr": "kapatmak", "forms": {"ich": "mache zu", "du": "machst zu", "er/sie/es": "macht zu", "wir": "machen zu", "ihr": "macht zu", "sie/Sie": "machen zu"}}, {"inf": "einschalten", "tr": "açmak (cihaz)", "forms": {"ich": "schalte ein", "du": "schaltest ein", "er/sie/es": "schaltet ein", "wir": "schalten ein", "ihr": "schaltet ein", "sie/Sie": "schalten ein"}}, {"inf": "ausschalten", "tr": "kapatmak (cihaz)", "forms": {"ich": "schalte aus", "du": "schaltest aus", "er/sie/es": "schaltet aus", "wir": "schalten aus", "ihr": "schaltet aus", "sie/Sie": "schalten aus"}}, {"inf": "schließen", "tr": "kapatmak", "forms": {"ich": "schließe", "du": "schließt", "er/sie/es": "schließt", "wir": "schließen", "ihr": "schließt", "sie/Sie": "schließen"}}, {"inf": "öffnen", "tr": "açmak", "forms": {"ich": "öffne", "du": "öffnest", "er/sie/es": "öffnet", "wir": "öffnen", "ihr": "öffnet", "sie/Sie": "öffnen"}}, {"inf": "zuhören", "tr": "dinlemek", "forms": {"ich": "höre zu", "du": "hörst zu", "er/sie/es": "hört zu", "wir": "hören zu", "ihr": "hört zu", "sie/Sie": "hören zu"}}, {"inf": "lachen", "tr": "gülmek", "forms": {"ich": "lache", "du": "lachst", "er/sie/es": "lacht", "wir": "lachen", "ihr": "lacht", "sie/Sie": "lachen"}}, {"inf": "beantragen", "tr": "başvurmak", "forms": {"ich": "beantrage", "du": "beantragst", "er/sie/es": "beantragt", "wir": "beantragen", "ihr": "beantragt", "sie/Sie": "beantragen"}}, {"inf": "rauchen", "tr": "sigara içmek", "forms": {"ich": "rauche", "du": "rauchst", "er/sie/es": "raucht", "wir": "rauchen", "ihr": "raucht", "sie/Sie": "rauchen"}}, {"inf": "parken", "tr": "park etmek", "forms": {"ich": "parke", "du": "parkst", "er/sie/es": "parkt", "wir": "parken", "ihr": "parkt", "sie/Sie": "parken"}}, {"inf": "mitnehmen", "tr": "yanında götürmek", "forms": {"ich": "nehme mit", "du": "nimmst mit", "er/sie/es": "nimmt mit", "wir": "nehmen mit", "ihr": "nehmt mit", "sie/Sie": "nehmen mit"}}, {"inf": "abgeben", "tr": "teslim etmek", "forms": {"ich": "gebe ab", "du": "gibst ab", "er/sie/es": "gibt ab", "wir": "geben ab", "ihr": "gebt ab", "sie/Sie": "geben ab"}}, {"inf": "benutzen", "tr": "kullanmak", "forms": {"ich": "benutze", "du": "benutzt", "er/sie/es": "benutzt", "wir": "benutzen", "ihr": "benutzt", "sie/Sie": "benutzen"}}, {"inf": "beginnen", "tr": "başlamak", "forms": {"ich": "beginne", "du": "beginnst", "er/sie/es": "beginnt", "wir": "beginnen", "ihr": "beginnt", "sie/Sie": "beginnen"}}, {"inf": "buchen", "tr": "rezervasyon yapmak", "forms": {"ich": "buche", "du": "buchst", "er/sie/es": "bucht", "wir": "buchen", "ihr": "bucht", "sie/Sie": "buchen"}}, {"inf": "wiederholen", "tr": "tekrarlamak", "forms": {"ich": "wiederhole", "du": "wiederholst", "er/sie/es": "wiederholt", "wir": "wiederholen", "ihr": "wiederholt", "sie/Sie": "wiederholen"}}, {"inf": "reservieren", "tr": "rezerve etmek", "forms": {"ich": "reserviere", "du": "reservierst", "er/sie/es": "reserviert", "wir": "reservieren", "ihr": "reserviert", "sie/Sie": "reservieren"}}, {"inf": "unterwegs sein", "tr": "yolda olmak", "forms": {"ich": "bin unterwegs", "du": "bist unterwegs", "er/sie/es": "ist unterwegs", "wir": "sind unterwegs", "ihr": "seid unterwegs", "sie/Sie": "sind unterwegs"}}, {"inf": "wehtun", "tr": "ağrımak / acıtmak", "forms": {"ich": "tue weh", "du": "tust weh", "er/sie/es": "tut weh", "wir": "tun weh", "ihr": "tut weh", "sie/Sie": "tun weh"}}, {"inf": "geben", "tr": "vermek", "forms": {"ich": "gebe", "du": "gibst", "er/sie/es": "gibt", "wir": "geben", "ihr": "gebt", "sie/Sie": "geben"}}, {"inf": "krank sein", "tr": "hasta olmak", "forms": {"ich": "bin krank", "du": "bist krank", "er/sie/es": "ist krank", "wir": "sind krank", "ihr": "seid krank", "sie/Sie": "sind krank"}}, {"inf": "informieren", "tr": "bilgilendirmek", "forms": {"ich": "informiere", "du": "informierst", "er/sie/es": "informiert", "wir": "informieren", "ihr": "informiert", "sie/Sie": "informieren"}}, {"inf": "ausfallen", "tr": "iptal olmak / yapılmamak", "forms": {"ich": "falle aus", "du": "fällst aus", "er/sie/es": "fällt aus", "wir": "fallen aus", "ihr": "fallt aus", "sie/Sie": "fallen aus"}}, {"inf": "gesund sein", "tr": "sağlıklı olmak", "forms": {"ich": "bin gesund", "du": "bist gesund", "er/sie/es": "ist gesund", "wir": "sind gesund", "ihr": "seid gesund", "sie/Sie": "sind gesund"}}, {"inf": "trainieren", "tr": "antrenman yapmak", "forms": {"ich": "trainiere", "du": "trainierst", "er/sie/es": "trainiert", "wir": "trainieren", "ihr": "trainiert", "sie/Sie": "trainieren"}}, {"inf": "verwenden", "tr": "kullanmak", "forms": {"ich": "verwende", "du": "verwendest", "er/sie/es": "verwendet", "wir": "verwenden", "ihr": "verwendet", "sie/Sie": "verwenden"}}, {"inf": "tun", "tr": "yapmak", "forms": {"ich": "tue", "du": "tust", "er/sie/es": "tut", "wir": "tun", "ihr": "tut", "sie/Sie": "tun"}}, {"inf": "aufpassen", "tr": "dikkat etmek", "forms": {"ich": "passe auf", "du": "passt auf", "er/sie/es": "passt auf", "wir": "passen auf", "ihr": "passt auf", "sie/Sie": "passen auf"}}, {"inf": "beobachten", "tr": "gözlemlemek", "forms": {"ich": "beobachte", "du": "beobachtest", "er/sie/es": "beobachtet", "wir": "beobachten", "ihr": "beobachtet", "sie/Sie": "beobachten"}}, {"inf": "vereinbaren", "tr": "kararlaştırmak (randevu)", "forms": {"ich": "vereinbare", "du": "vereinbarst", "er/sie/es": "vereinbart", "wir": "vereinbaren", "ihr": "vereinbart", "sie/Sie": "vereinbaren"}}, {"inf": "ändern", "tr": "değiştirmek", "forms": {"ich": "ändere", "du": "änderst", "er/sie/es": "ändert", "wir": "ändern", "ihr": "ändert", "sie/Sie": "ändern"}}, {"inf": "absagen", "tr": "iptal etmek", "forms": {"ich": "sage ab", "du": "sagst ab", "er/sie/es": "sagt ab", "wir": "sagen ab", "ihr": "sagt ab", "sie/Sie": "sagen ab"}}, {"inf": "vorbeikommen", "tr": "uğramak", "forms": {"ich": "komme vorbei", "du": "kommst vorbei", "er/sie/es": "kommt vorbei", "wir": "kommen vorbei", "ihr": "kommt vorbei", "sie/Sie": "kommen vorbei"}}, {"inf": "bedeuten", "tr": "anlamına gelmek", "forms": {"ich": "bedeute", "du": "bedeutest", "er/sie/es": "bedeutet", "wir": "bedeuten", "ihr": "bedeutet", "sie/Sie": "bedeuten"}}, {"inf": "fliegen", "tr": "uçmak", "forms": {"ich": "fliege", "du": "fliegst", "er/sie/es": "fliegt", "wir": "fliegen", "ihr": "fliegt", "sie/Sie": "fliegen"}}, {"inf": "stehen", "tr": "ayakta durmak", "forms": {"ich": "stehe", "du": "stehst", "er/sie/es": "steht", "wir": "stehen", "ihr": "steht", "sie/Sie": "stehen"}}, {"inf": "holen", "tr": "getirmek / almak", "forms": {"ich": "hole", "du": "holst", "er/sie/es": "holt", "wir": "holen", "ihr": "holt", "sie/Sie": "holen"}}, {"inf": "kopieren", "tr": "fotokopi çekmek", "forms": {"ich": "kopiere", "du": "kopierst", "er/sie/es": "kopiert", "wir": "kopieren", "ihr": "kopiert", "sie/Sie": "kopieren"}}, {"inf": "ausleihen", "tr": "ödünç almak", "forms": {"ich": "leihe aus", "du": "leihst aus", "er/sie/es": "leiht aus", "wir": "leihen aus", "ihr": "leiht aus", "sie/Sie": "leihen aus"}}, {"inf": "abfahren", "tr": "hareket etmek (araç)", "forms": {"ich": "fahre ab", "du": "fährst ab", "er/sie/es": "fährt ab", "wir": "fahren ab", "ihr": "fahrt ab", "sie/Sie": "fahren ab"}}, {"inf": "einsteigen", "tr": "binmek", "forms": {"ich": "steige ein", "du": "steigst ein", "er/sie/es": "steigt ein", "wir": "steigen ein", "ihr": "steigt ein", "sie/Sie": "steigen ein"}}, {"inf": "aussteigen", "tr": "inmek", "forms": {"ich": "steige aus", "du": "steigst aus", "er/sie/es": "steigt aus", "wir": "steigen aus", "ihr": "steigt aus", "sie/Sie": "steigen aus"}}, {"inf": "umsteigen", "tr": "aktarma yapmak", "forms": {"ich": "steige um", "du": "steigst um", "er/sie/es": "steigt um", "wir": "steigen um", "ihr": "steigt um", "sie/Sie": "steigen um"}}, {"inf": "ankommen", "tr": "varmak", "forms": {"ich": "komme an", "du": "kommst an", "er/sie/es": "kommt an", "wir": "kommen an", "ihr": "kommt an", "sie/Sie": "kommen an"}}, {"inf": "achten", "tr": "dikkat etmek", "forms": {"ich": "achte", "du": "achtest", "er/sie/es": "achtet", "wir": "achten", "ihr": "achtet", "sie/Sie": "achten"}}, {"inf": "reparieren", "tr": "tamir etmek", "forms": {"ich": "repariere", "du": "reparierst", "er/sie/es": "repariert", "wir": "reparieren", "ihr": "repariert", "sie/Sie": "reparieren"}}, {"inf": "nähen", "tr": "dikmek", "forms": {"ich": "nähe", "du": "nähst", "er/sie/es": "näht", "wir": "nähen", "ihr": "näht", "sie/Sie": "nähen"}}, {"inf": "vorbeibringen", "tr": "getirip bırakmak", "forms": {"ich": "bringe vorbei", "du": "bringst vorbei", "er/sie/es": "bringt vorbei", "wir": "bringen vorbei", "ihr": "bringt vorbei", "sie/Sie": "bringen vorbei"}}, {"inf": "zurückgeben", "tr": "geri vermek", "forms": {"ich": "gebe zurück", "du": "gibst zurück", "er/sie/es": "gibt zurück", "wir": "geben zurück", "ihr": "gebt zurück", "sie/Sie": "geben zurück"}}, {"inf": "empfehlen", "tr": "tavsiye etmek", "forms": {"ich": "empfehle", "du": "empfiehlst", "er/sie/es": "empfiehlt", "wir": "empfehlen", "ihr": "empfehlt", "sie/Sie": "empfehlen"}}, {"inf": "Bescheid sagen", "tr": "haber vermek", "forms": {"ich": "sage Bescheid", "du": "sagst Bescheid", "er/sie/es": "sagt Bescheid", "wir": "sagen Bescheid", "ihr": "sagt Bescheid", "sie/Sie": "sagen Bescheid"}}, {"inf": "zurückrufen", "tr": "geri aramak", "forms": {"ich": "rufe zurück", "du": "rufst zurück", "er/sie/es": "ruft zurück", "wir": "rufen zurück", "ihr": "ruft zurück", "sie/Sie": "rufen zurück"}}, {"inf": "reinigen", "tr": "temizlemek", "forms": {"ich": "reinige", "du": "reinigst", "er/sie/es": "reinigt", "wir": "reinigen", "ihr": "reinigt", "sie/Sie": "reinigen"}}, {"inf": "bestellen", "tr": "sipariş vermek", "forms": {"ich": "bestelle", "du": "bestellst", "er/sie/es": "bestellt", "wir": "bestellen", "ihr": "bestellt", "sie/Sie": "bestellen"}}, {"inf": "genießen", "tr": "tadını çıkarmak", "forms": {"ich": "genieße", "du": "genießt", "er/sie/es": "genießt", "wir": "genießen", "ihr": "genießt", "sie/Sie": "genießen"}}, {"inf": "sparen", "tr": "biriktirmek / tasarruf etmek", "forms": {"ich": "spare", "du": "sparst", "er/sie/es": "spart", "wir": "sparen", "ihr": "spart", "sie/Sie": "sparen"}}, {"inf": "sich anziehen", "tr": "giyinmek", "forms": {"ich": "ziehe mich an", "du": "ziehst dich an", "er/sie/es": "zieht sich an", "wir": "ziehen uns an", "ihr": "zieht euch an", "sie/Sie": "ziehen sich an"}}, {"inf": "tragen", "tr": "giymek / taşımak", "forms": {"ich": "trage", "du": "trägst", "er/sie/es": "trägt", "wir": "tragen", "ihr": "tragt", "sie/Sie": "tragen"}}, {"inf": "anprobieren", "tr": "denemek (giysi)", "forms": {"ich": "probiere an", "du": "probierst an", "er/sie/es": "probiert an", "wir": "probieren an", "ihr": "probiert an", "sie/Sie": "probieren an"}}, {"inf": "gehören", "tr": "ait olmak", "forms": {"ich": "gehöre", "du": "gehörst", "er/sie/es": "gehört", "wir": "gehören", "ihr": "gehört", "sie/Sie": "gehören"}}, {"inf": "schenken", "tr": "hediye etmek", "forms": {"ich": "schenke", "du": "schenkst", "er/sie/es": "schenkt", "wir": "schenken", "ihr": "schenkt", "sie/Sie": "schenken"}}, {"inf": "feiern", "tr": "kutlamak", "forms": {"ich": "feiere", "du": "feierst", "er/sie/es": "feiert", "wir": "feiern", "ihr": "feiert", "sie/Sie": "feiern"}}, {"inf": "sich wünschen", "tr": "dilemek / istemek", "forms": {"ich": "wünsche mir", "du": "wünschst dir", "er/sie/es": "wünscht sich", "wir": "wünschen uns", "ihr": "wünscht euch", "sie/Sie": "wünschen sich"}}, {"inf": "gratulieren", "tr": "tebrik etmek", "forms": {"ich": "gratuliere", "du": "gratulierst", "er/sie/es": "gratuliert", "wir": "gratulieren", "ihr": "gratuliert", "sie/Sie": "gratulieren"}}, {"inf": "enden", "tr": "bitmek", "forms": {"ich": "ende", "du": "endest", "er/sie/es": "endet", "wir": "enden", "ihr": "endet", "sie/Sie": "enden"}}, {"inf": "mitmachen", "tr": "katılmak", "forms": {"ich": "mache mit", "du": "machst mit", "er/sie/es": "macht mit", "wir": "machen mit", "ihr": "macht mit", "sie/Sie": "machen mit"}}, {"inf": "organisieren", "tr": "organize etmek", "forms": {"ich": "organisiere", "du": "organisierst", "er/sie/es": "organisiert", "wir": "organisieren", "ihr": "organisiert", "sie/Sie": "organisieren"}}, {"inf": "werden", "tr": "olmak (dönüşmek)", "forms": {"ich": "werde", "du": "wirst", "er/sie/es": "wird", "wir": "werden", "ihr": "werdet", "sie/Sie": "werden"}}, {"inf": "einladen", "tr": "davet etmek", "forms": {"ich": "lade ein", "du": "lädst ein", "er/sie/es": "lädt ein", "wir": "laden ein", "ihr": "ladet ein", "sie/Sie": "laden ein"}}, {"inf": "sich freuen", "tr": "sevinmek", "forms": {"ich": "freue mich", "du": "freust dich", "er/sie/es": "freut sich", "wir": "freuen uns", "ihr": "freut euch", "sie/Sie": "freuen sich"}}, {"inf": "eröffnen", "tr": "açmak (açılış yapmak)", "forms": {"ich": "eröffne", "du": "eröffnest", "er/sie/es": "eröffnet", "wir": "eröffnen", "ihr": "eröffnet", "sie/Sie": "eröffnen"}}, {"inf": "sorgen", "tr": "ilgilenmek / sağlamak", "forms": {"ich": "sorge", "du": "sorgst", "er/sie/es": "sorgt", "wir": "sorgen", "ihr": "sorgt", "sie/Sie": "sorgen"}}, {"inf": "sich anmelden", "tr": "kaydolmak", "forms": {"ich": "melde mich an", "du": "meldest dich an", "er/sie/es": "meldet sich an", "wir": "melden uns an", "ihr": "meldet euch an", "sie/Sie": "melden sich an"}}, {"inf": "bitten", "tr": "rica etmek", "forms": {"ich": "bitte", "du": "bittest", "er/sie/es": "bittet", "wir": "bitten", "ihr": "bittet", "sie/Sie": "bitten"}}, {"inf": "sich verstecken", "tr": "saklanmak", "forms": {"ich": "verstecke mich", "du": "versteckst dich", "er/sie/es": "versteckt sich", "wir": "verstecken uns", "ihr": "versteckt euch", "sie/Sie": "verstecken sich"}}, {"inf": "anzünden", "tr": "yakmak (mum)", "forms": {"ich": "zünde an", "du": "zündest an", "er/sie/es": "zündet an", "wir": "zünden an", "ihr": "zündet an", "sie/Sie": "zünden an"}}, {"inf": "zurückkommen", "tr": "geri gelmek", "forms": {"ich": "komme zurück", "du": "kommst zurück", "er/sie/es": "kommt zurück", "wir": "kommen zurück", "ihr": "kommt zurück", "sie/Sie": "kommen zurück"}}, {"inf": "auspacken", "tr": "paketi açmak", "forms": {"ich": "packe aus", "du": "packst aus", "er/sie/es": "packt aus", "wir": "packen aus", "ihr": "packt aus", "sie/Sie": "packen aus"}}, {"inf": "einpacken", "tr": "paketlemek", "forms": {"ich": "packe ein", "du": "packst ein", "er/sie/es": "packt ein", "wir": "packen ein", "ihr": "packt ein", "sie/Sie": "packen ein"}}, {"inf": "vorlesen", "tr": "sesli okumak", "forms": {"ich": "lese vor", "du": "liest vor", "er/sie/es": "liest vor", "wir": "lesen vor", "ihr": "lest vor", "sie/Sie": "lesen vor"}}, {"inf": "stellen", "tr": "koymak (dik)", "forms": {"ich": "stelle", "du": "stellst", "er/sie/es": "stellt", "wir": "stellen", "ihr": "stellt", "sie/Sie": "stellen"}}, {"inf": "drücken", "tr": "basmak / bastırmak", "forms": {"ich": "drücke", "du": "drückst", "er/sie/es": "drückt", "wir": "drücken", "ihr": "drückt", "sie/Sie": "drücken"}}, {"inf": "hinterlassen", "tr": "bırakmak (mesaj)", "forms": {"ich": "hinterlasse", "du": "hinterlässt", "er/sie/es": "hinterlässt", "wir": "hinterlassen", "ihr": "hinterlasst", "sie/Sie": "hinterlassen"}}, {"inf": "ziehen", "tr": "çekmek", "forms": {"ich": "ziehe", "du": "ziehst", "er/sie/es": "zieht", "wir": "ziehen", "ihr": "zieht", "sie/Sie": "ziehen"}}, {"inf": "lieb haben", "tr": "sevmek", "forms": {"ich": "habe lieb", "du": "hast lieb", "er/sie/es": "hat lieb", "wir": "haben lieb", "ihr": "habt lieb", "sie/Sie": "haben lieb"}}];
+
+      // Grammar Banks
+      const PAST_BANK = [
+        { prompt: 'Ich ___ gestern ins Kino gegangen.', hint: 'Perfekt — gehen (hareket fiili)', answer: 'bin', options: ['bin', 'habe', 'war', 'hatte'], speak: 'Ich bin gestern ins Kino gegangen.', note: '"gehen" yön/hareket bildirdiği için Perfekt’te "sein" yardımcı fiili alır.' },
+        { prompt: 'Wir ___ am Wochenende Pizza gegessen.', hint: 'Perfekt — essen', answer: 'haben', options: ['haben', 'sind', 'waren', 'hatten'], speak: 'Wir haben am Wochenende Pizza gegessen.', note: '"essen" fiili Perfekt’te "haben" yardımcı fiili ile kullanılır.' },
+        { prompt: 'Was hast du gestern ___? (yapmak - machen)', hint: 'Partizip II', answer: 'gemacht', options: ['gemacht', 'machte', 'gemachen', 'macht'], speak: 'Was hast du gestern gemacht?', note: 'Düzenli fiillerde Partizip II: ge + kök + t (gemacht).' },
+        { prompt: 'Er hat ein interessantes Buch ___. (okumak - lesen)', hint: 'Partizip II', answer: 'gelesen', options: ['gelesen', 'gelest', 'las', 'liest'], speak: 'Er hat ein interessantes Buch gelesen.', note: '"lesen" düzensiz fiildir; Partizip II hâli "gelesen"dir.' },
+        { prompt: 'Gestern ___ ich sehr müde. (olmak - sein, Präteritum)', hint: 'Präteritum — sein', answer: 'war', options: ['war', 'bin', 'hatte', 'wurde'], speak: 'Gestern war ich sehr müde.', note: '"sein" fiilinin geçmiş zamanı (Präteritum) ich için "war"dır.' },
+        { prompt: 'Letzte Woche ___ wir keine Zeit. (sahip olmak - haben, Präteritum)', hint: 'Präteritum — haben', answer: 'hatten', options: ['hatten', 'haben', 'waren', 'hätten'], speak: 'Letzte Woche hatten wir keine Zeit.', note: '"haben" fiilinin wir için Präteritum hâli "hatten"dır.' },
+        { prompt: 'Der Zug ist pünktlich ___. (varmak - ankommen)', hint: 'Ayrılabilen fiil Partizip II', answer: 'angekommen', options: ['angekommen', 'geankommen', 'ankam', 'gekommt'], speak: 'Der Zug ist pünktlich angekommen.', note: 'Ayrılabilen fiillerde "ge" ön ekten sonra gelir: an + ge + kommen.' },
+        { prompt: 'Sie ___ nach Ankara geflogen. (uçmak - fliegen)', hint: 'Perfekt — fliegen', answer: 'ist', options: ['ist', 'hat', 'war', 'wird'], speak: 'Sie ist nach Ankara geflogen.', note: '"fliegen" yer değişikliği bildirdiği için "sein" (ist) alır.' },
+        { prompt: 'Ich habe meine Freunde ___. (ziyaret etmek - besuchen)', hint: '-be ön ekli fiil Partizip II', answer: 'besucht', options: ['besucht', 'gebesucht', 'besuchen', 'besuchte'], speak: 'Ich habe meine Freunde besucht.', note: 'be-, ver-, er- gibi ayrılmayan ön eklerde "ge-" gelmez: besucht.' },
+        { prompt: 'Wann ___ du aufgestanden? (kalkmak - aufstehen)', hint: 'Perfekt — aufstehen', answer: 'bist', options: ['bist', 'hast', 'warst', 'seid'], speak: 'Wann bist du aufgestanden?', note: '"aufstehen" durum değişikliği bildirdiği için "sein" (bist) alır.' },
+        { prompt: 'Ich ___ gestern leider nicht kommen. (yapabilmek - können, Präteritum)', hint: 'Modalverben Präteritum', answer: 'konnte', options: ['konnte', 'kann', 'musste', 'gekonnt'], speak: 'Ich konnte gestern leider nicht kommen.', note: '"können" fiilinin Präteritum hâli "konnte"dir.' },
+        { prompt: 'Sie hat viel Deutsch ___. (öğrenmek - lernen)', hint: 'Partizip II', answer: 'gelernt', options: ['gelernt', 'gelernen', 'lernte', 'lernt'], speak: 'Sie hat viel Deutsch gelernt.', note: 'Düzenli fiil: ge + lern + t = gelernt.' },
+        { prompt: 'Er hat mir eine E-Mail ___. (yazmak - schreiben)', hint: 'Partizip II', answer: 'geschrieben', options: ['geschrieben', 'geschreibt', 'schrieb', 'geschreiben'], speak: 'Er hat mir eine E-Mail geschrieben.', note: '"schreiben" düzensiz fiildir; Partizip II hâli "geschrieben"dir.' },
+        { prompt: 'Wir ___ am Meer. (olmak - sein, Präteritum)', hint: 'Präteritum — sein (wir)', answer: 'waren', options: ['waren', 'sind', 'hatten', 'wart'], speak: 'Wir waren am Meer.', note: '"sein" fiilinin wir için Präteritum hâli "waren"dır.' },
+        { prompt: 'Hast du gut ___? (uyumak - schlafen)', hint: 'Partizip II', answer: 'geschlafen', options: ['geschlafen', 'geschlaft', 'schlief', 'schläfst'], speak: 'Hast du gut geschlafen?', note: '"schlafen" fiilinin Partizip II hâli "geschlafen"dır.' },
+        { prompt: 'Ich habe den Film nicht ___. (görmek - sehen)', hint: 'Partizip II', answer: 'gesehen', options: ['gesehen', 'geseht', 'sah', 'sieht'], speak: 'Ich habe den Film nicht gesehen.', note: '"sehen" fiilinin Partizip II hâli "gesehen"dir.' },
+        { prompt: 'Er ___ früh nach Hause gehen. (zorunda olmak - müssen, Präteritum)', hint: 'Modalverben Präteritum', answer: 'musste', options: ['musste', 'muss', 'konnte', 'gemusst'], speak: 'Er musste früh nach Hause gehen.', note: '"müssen" fiilinin Präteritum hâli "musste"dir.' },
+        { prompt: 'Ich habe ein Geschenk ___. (satın almak - kaufen)', hint: 'Partizip II', answer: 'gekauft', options: ['gekauft', 'gekaufen', 'kaufte', 'kauft'], speak: 'Ich habe ein Geschenk gekauft.', note: 'Düzenli fiil: ge + kauf + t = gekauft.' }
+      ];
+
+      const PRONOUN_BANK = [
+        { prompt: 'Siehst du ___? (beni — ich)', hint: 'Akkusativ (sehen + kimi?)', answer: 'mich', options: ['mich', 'mir', 'ich', 'mein'], speak: 'Siehst du mich?', note: '"sehen" fiili Akkusativ alır. "ich" -> Akkusativ: "mich".' },
+        { prompt: 'Wie geht es ___? (sana — du)', hint: 'Dativ (es geht + kime?)', answer: 'dir', options: ['dir', 'dich', 'du', 'dein'], speak: 'Wie geht es dir?', note: '"Wie geht es..." kalıbı her zaman Dativ alır. "du" -> Dativ: "dir".' },
+        { prompt: 'Ich helfe ___ gern. (ona, erkek — er)', hint: 'Dativ (helfen + kime?)', answer: 'ihm', options: ['ihm', 'ihn', 'er', 'sein'], speak: 'Ich helfe ihm gern.', note: '"helfen" fiili daima Dativ alır. "er" -> Dativ: "ihm".' },
+        { prompt: 'Ich kenne ___ nicht. (onu, erkek — er)', hint: 'Akkusativ (kennen + kimi?)', answer: 'ihn', options: ['ihn', 'ihm', 'er', 'mich'], speak: 'Ich kenne ihn nicht.', note: '"kennen" fiili Akkusativ alır. "er" -> Akkusativ: "ihn".' },
+        { prompt: 'Kannst du ___ bitte anrufen? (beni — ich)', hint: 'Akkusativ (anrufen + kimi?)', answer: 'mich', options: ['mich', 'mir', 'ich', 'dich'], speak: 'Kannst du mich bitte anrufen?', note: '"anrufen" (telefonla aramak) Akkusativ alır: "mich".' },
+        { prompt: 'Das Buch gehört ___. (bana — ich)', hint: 'Dativ (gehören + kime?)', answer: 'mir', options: ['mir', 'mich', 'ich', 'mein'], speak: 'Das Buch gehört mir.', note: '"gehören" (ait olmak) fiili Dativ alır: "mir".' },
+        { prompt: 'Ich liebe ___! (seni — du)', hint: 'Akkusativ (lieben + kimi?)', answer: 'dich', options: ['dich', 'dir', 'du', 'ihr'], speak: 'Ich liebe dich!', note: '"lieben" fiili Akkusativ alır. "du" -> Akkusativ: "dich".' },
+        { prompt: 'Wir danken ___ herzlich. (size, resmî — Sie)', hint: 'Dativ (danken + kime?)', answer: 'Ihnen', options: ['Ihnen', 'Sie', 'euch', 'ihr'], speak: 'Wir danken Ihnen herzlich.', note: '"danken" (teşekkür etmek) Dativ alır. "Sie" -> Dativ: "Ihnen".' },
+        { prompt: 'Er besucht ___ am Sonntag. (bizi — wir)', hint: 'Akkusativ (besuchen + kimi?)', answer: 'uns', options: ['uns', 'wir', 'euch', 'ihnen'], speak: 'Er besucht uns am Sonntag.', note: '"wir" zamirinin Akkusativ (ve Dativ) hâli "uns"tır.' },
+        { prompt: 'Die Jacke passt ___ sehr gut. (ona, kadın — sie)', hint: 'Dativ (passen + kime?)', answer: 'ihr', options: ['ihr', 'sie', 'ihm', 'euch'], speak: 'Die Jacke passt ihr sehr gut.', note: '"passen" (beden uymak) Dativ alır. "sie" (tekil) -> Dativ: "ihr".' },
+        { prompt: 'Ich frage ___ später. (onu, kadın — sie)', hint: 'Akkusativ (fragen + kimi?)', answer: 'sie', options: ['sie', 'ihr', 'ihn', 'ihm'], speak: 'Ich frage sie später.', note: '"fragen" Akkusativ alır. "sie" (kadın) -> Akkusativ yine "sie"dir.' },
+        { prompt: 'Das Essen schmeckt ___ gut. (bize — wir)', hint: 'Dativ (schmecken + kime?)', answer: 'uns', options: ['uns', 'wir', 'euch', 'mir'], speak: 'Das Essen schmeckt uns gut.', note: '"schmecken" Dativ alır: "uns".' },
+        { prompt: 'Ich gebe ___ den Schlüssel. (onlara — sie, çoğul)', hint: 'Dativ (geben + kime?)', answer: 'ihnen', options: ['ihnen', 'sie', 'ihr', 'ihm'], speak: 'Ich gebe ihnen den Schlüssel.', note: 'Çoğul "sie" zamirinin Dativ hâli "ihnen"dir.' },
+        { prompt: 'Der Lehrer erklärt ___ die Regel. (size, çoğul — ihr)', hint: 'Dativ (erklären + kime?)', answer: 'euch', options: ['euch', 'ihr', 'uns', 'ihnen'], speak: 'Der Lehrer erklärt euch die Regel.', note: '"ihr" (siz) zamirinin Dativ hâli "euch"tır.' }
+      ];
+
+      const POSSESSIVE_BANK = [
+        { prompt: 'Das ist Lukas. ___ Tasche ist blau. (onun, erkek — die Tasche)', hint: 'er -> sein + die (dişil)', answer: 'Seine', options: ['Seine', 'Sein', 'Seinen', 'Ihre'], speak: 'Das ist Lukas. Seine Tasche ist blau.', note: '"er" için iyelik "sein-"dır. "die Tasche" dişil olduğu için "-e" alır: Seine.' },
+        { prompt: 'Anna sucht ___ Handy. (kendi/onun, kadın — das Handy)', hint: 'sie -> ihr + das (nötr)', answer: 'ihr', options: ['ihr', 'ihre', 'sein', 'seine'], speak: 'Anna sucht ihr Handy.', note: '"sie" için iyelik "ihr-"dır. "das Handy" nötr (Nominativ/Akkusativ) ek almaz: ihr.' },
+        { prompt: 'Er besucht ___ Bruder. (onun, erkek — der Bruder, Akkusativ)', hint: 'er -> sein + der (Akkusativ)', answer: 'seinen', options: ['seinen', 'sein', 'seine', 'seinem'], speak: 'Er besucht seinen Bruder.', note: '"besuchen" Akkusativ alır ve "der Bruder" eril olduğu için "-en" gelir: seinen.' },
+        { prompt: 'Ich habe ___ Schlüssel verloren. (benim — der Schlüssel, Akkusativ)', hint: 'ich -> mein + der (Akkusativ)', answer: 'meinen', options: ['meinen', 'mein', 'meine', 'meinem'], speak: 'Ich habe meinen Schlüssel verloren.', note: '"der Schlüssel" Akkusativ durumda "-en" alır: meinen.' },
+        { prompt: 'Wo wohnt ___ Familie? (senin — die Familie)', hint: 'du -> dein + die (dişil)', answer: 'deine', options: ['deine', 'dein', 'deinen', 'deinem'], speak: 'Wo wohnt deine Familie?', note: '"die Familie" dişil olduğu için "dein" -> "deine" olur.' },
+        { prompt: 'Wir fahren mit ___ Auto. (bizim — das Auto, Dativ)', hint: 'wir -> unser + mit (Dativ)', answer: 'unserem', options: ['unserem', 'unser', 'unsere', 'unseren'], speak: 'Wir fahren mit unserem Auto.', note: '"mit" edatı Dativ alır. "das Auto" nötr Dativ’de "-em" eklenir: unserem.' },
+        { prompt: 'Sie hilft ___ Mutter. (onun, kadın — die Mutter, Dativ)', hint: 'sie -> ihr + helfen (Dativ)', answer: 'ihrer', options: ['ihrer', 'ihre', 'ihr', 'ihren'], speak: 'Sie hilft ihrer Mutter.', note: '"helfen" Dativ alır; dişil "die Mutter" için Dativ eki "-er"dir: ihrer.' },
+        { prompt: 'Wie heißt ___ Lehrer? (sizin, çoğul — der Lehrer)', hint: 'ihr -> euer + der (Nominativ)', answer: 'euer', options: ['euer', 'eure', 'unser', 'ihr'], speak: 'Wie heißt euer Lehrer?', note: '"ihr" (siz) için iyelik "euer"dır; eril Nominativ ek almaz.' },
+        { prompt: 'Können Sie mir ___ Pass zeigen? (sizin, resmî — der Pass, Akkusativ)', hint: 'Sie -> Ihr + der (Akkusativ)', answer: 'Ihren', options: ['Ihren', 'Ihr', 'Ihre', 'Ihrem'], speak: 'Können Sie mir Ihren Pass zeigen?', note: 'Resmî "Sie" -> "Ihr". "der Pass" Akkusativ olduğu için "Ihren" olur.' },
+        { prompt: 'Paul spielt mit ___ Hund. (onun, erkek — der Hund, Dativ)', hint: 'er -> sein + mit (Dativ)', answer: 'seinem', options: ['seinem', 'seinen', 'sein', 'seine'], speak: 'Paul spielt mit seinem Hund.', note: '"mit" Dativ alır; eril "der Hund" Dativ’de "-em" alır: seinem.' },
+        { prompt: 'Lena liest ___ Buch. (onun, kadın — das Buch, Akkusativ)', hint: 'sie -> ihr + das (Akkusativ)', answer: 'ihr', options: ['ihr', 'ihre', 'ihren', 'seine'], speak: 'Lena liest ihr Buch.', note: '"das Buch" nötr olduğu için Akkusativ’de ek almaz: ihr.' },
+        { prompt: 'Das sind ___ Freunde. (benim — die Freunde, çoğul)', hint: 'ich -> mein + çoğul', answer: 'meine', options: ['meine', 'mein', 'meinen', 'meiner'], speak: 'Das sind meine Freunde.', note: 'Çoğul isimlerin önünde Nominativ’de "-e" gelir: meine.' }
+      ];
+
+      const IMPERATIV_BANK = [
+        { prompt: '___ bitte laut! (lesen — du, yüksek sesle oku!)', hint: 'du emir kipi (e -> ie dönüşümü)', answer: 'Lies', options: ['Lies', 'Liest', 'Lese', 'Lesen'], speak: 'Lies bitte laut!', note: 'du emir kipinde "st" atılır; e->ie değişimi korunur: du liest -> Lies!' },
+        { prompt: '___ bitte langsam! (sprechen — du, yavaş konuş!)', hint: 'du emir kipi (e -> i dönüşümü)', answer: 'Sprich', options: ['Sprich', 'Sprichst', 'Spreche', 'Sprecht'], speak: 'Sprich bitte langsam!', note: 'du sprichst -> "-st" düşer: Sprich!' },
+        { prompt: '___ Sie bitte Platz! (nehmen — Sie, lütfen oturun!)', hint: 'Sie (resmî) emir kipi', answer: 'Nehmen', options: ['Nehmen', 'Nimm', 'Nehmt', 'Nimmt'], speak: 'Nehmen Sie bitte Platz!', note: 'Sie emir kipinde mastar hâli başa gelir + Sie: Nehmen Sie!' },
+        { prompt: 'Kinder, ___ bitte leise! (sein — ihr, sessiz olun!)', hint: 'ihr emir kipi (sein)', answer: 'seid', options: ['seid', 'sind', 'bist', 'sei'], speak: 'Kinder, seid bitte leise!', note: '"sein" fiilinin ihr emir kipi "seid"dır.' },
+        { prompt: '___ bitte ruhig! (sein — du, sakin ol!)', hint: 'du emir kipi (sein)', answer: 'Sei', options: ['Sei', 'Bist', 'Seid', 'Seien'], speak: 'Sei bitte ruhig!', note: '"sein" fiilinin du emir kipi düzensizdir: Sei!' },
+        { prompt: '___ eine Jacke mit! (mitnehmen — du, yanına bir ceket al!)', hint: 'Ayrılabilen fiil du emir kipi', answer: 'Nimm', options: ['Nimm', 'Nimmst', 'Nehme', 'Nehmt'], speak: 'Nimm eine Jacke mit!', note: 'du nimmst -> Nimm ... mit! (ön ek cümlenin sonuna gider).' },
+        { prompt: '___ die Hausaufgaben! (machen — ihr, ödevleri yapın!)', hint: 'ihr emir kipi', answer: 'Macht', options: ['Macht', 'Machen', 'Mach', 'Machst'], speak: 'Macht die Hausaufgaben!', note: 'ihr emir kipinde zamir atılır, fiilin ihr çekimi kalır: Macht!' },
+        { prompt: '___ schnell nach Hause! (kommen — du, çabuk eve gel!)', hint: 'du emir kipi', answer: 'Komm', options: ['Komm', 'Kommst', 'Kommt', 'Kommen'], speak: 'Komm schnell nach Hause!', note: 'du kommst -> "-st" düşer: Komm!' },
+        { prompt: '___ Sie das Fenster auf! (aufmachen — Sie, pencereyi açın!)', hint: 'Ayrılabilen fiil Sie emir kipi', answer: 'Machen', options: ['Machen', 'Mach', 'Macht', 'Mache'], speak: 'Machen Sie das Fenster auf!', note: 'Sie emir kipinde: Machen Sie ... auf!' },
+        { prompt: '___ nicht so spät! (schlafen — du, bu kadar geç uyuma!)', hint: 'du emir kipi (umlaut düşer)', answer: 'Schlaf', options: ['Schlaf', 'Schläfst', 'Schläft', 'Schlaft'], speak: 'Schlaf nicht so spät!', note: 'a -> ä dönüşümü emir kipinde KULLANILMAZ: du schläfst -> Schlaf!' },
+        { prompt: '___ mir bitte das Salz! (geben — du, bana tuzu ver lütfen!)', hint: 'du emir kipi (e -> i dönüşümü)', answer: 'Gib', options: ['Gib', 'Gibst', 'Gebe', 'Gebt'], speak: 'Gib mir bitte das Salz!', note: 'du gibst -> "-st" düşer: Gib!' },
+        { prompt: '___ Sie bitte hier! (warten — Sie, lütfen burada bekleyin!)', hint: 'Sie emir kipi', answer: 'Warten', options: ['Warten', 'Warte', 'Wartet', 'Wartest'], speak: 'Warten Sie bitte hier!', note: 'Resmî emir kipi: Warten Sie!' }
+      ];
+
+      const TOPIC_META = {
+        artikel: { label: 'Artikeller (der / die / das)' },
+        praesens: { label: 'Fiil Çekimi (Präsens — 204 Fiil)' },
+        past: { label: 'Geçmiş Zaman (Perfekt & Präteritum)' },
+        pronouns: { label: 'Kişi Zamirleri (Akkusativ & Dativ)' },
+        possessive: { label: 'İyelik Zamirleri (Possessivartikel)' },
+        imperativ: { label: 'Emir Kipi (Imperativ)' }
+      };
+
       let state = {
         words: [],
         bestStreak: 0,
@@ -385,15 +482,16 @@
         sessionCorrect: 0,
         sessionTotal: 0,
         activeTab: 'quiz',
+        activeTopic: 'artikel',
         quizMode: 'all',
         wordFilter: 'all',
         searchQuery: '',
         currentQuestion: null,
+        currentGrammarQ: null,
         answered: false,
         lastWordId: null
       };
 
-      // Storage helpers
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -418,7 +516,6 @@
         } catch (e) {}
       }
 
-      // Toast helper
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById('toast');
@@ -428,14 +525,12 @@
         toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
       }
 
-      // Article styling map
       const ARTICLE_COLORS = {
         der: 'bg-sky-100 text-sky-800 border border-sky-200',
         die: 'bg-rose-100 text-rose-800 border border-rose-200',
         das: 'bg-emerald-100 text-emerald-800 border border-emerald-200'
       };
 
-      // Tab Navigation
       function switchTab(tab) {
         state.activeTab = tab;
         ['quiz', 'words', 'stats'].forEach(t => {
@@ -449,26 +544,52 @@
             btn.classList.add('text-slate-600');
           }
         });
-
-        if (tab === 'quiz' && !state.currentQuestion) {
-          pickNextQuestion();
-        }
+        if (tab === 'quiz') renderCurrentTopic();
         if (tab === 'words') renderWordList();
         if (tab === 'stats') renderStats();
+      }
+
+      function switchTopic(topic) {
+        state.activeTopic = topic;
+        state.answered = false;
+        document.querySelectorAll('.topic-btn').forEach(btn => {
+          if (btn.dataset.topic === topic) {
+            btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-sm');
+            btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+          } else {
+            btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-sm');
+            btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+          }
+        });
+        renderCurrentTopic();
+      }
+
+      function renderCurrentTopic() {
+        const isArtikel = state.activeTopic === 'artikel';
+        document.getElementById('artikel-mode-wrap').classList.toggle('hidden', !isArtikel);
+        const infoEl = document.getElementById('grammar-topic-info');
+        infoEl.classList.toggle('hidden', isArtikel);
+        if (!isArtikel) infoEl.textContent = TOPIC_META[state.activeTopic].label;
+
+        if (isArtikel) {
+          document.getElementById('grammar-card').classList.add('hidden');
+          pickNextQuestion();
+        } else {
+          document.getElementById('quiz-card').classList.add('hidden');
+          document.getElementById('quiz-empty-state').classList.add('hidden');
+          document.getElementById('grammar-card').classList.remove('hidden');
+          pickNextGrammarQuestion();
+        }
       }
 
       function updateNavCount() {
         document.getElementById('nav-word-count').textContent = state.words.length;
       }
 
-      // Quiz Logic
+      // --- ARTIKEL QUIZ ---
       function getEligibleWords() {
-        if (state.quizMode === 'weak') {
-          return state.words.filter(w => w.wrong > 0 && w.wrong >= w.correct);
-        }
-        if (state.quizMode === 'unseen') {
-          return state.words.filter(w => w.correct === 0 && w.wrong === 0);
-        }
+        if (state.quizMode === 'weak') return state.words.filter(w => w.wrong > 0 && w.wrong >= w.correct);
+        if (state.quizMode === 'unseen') return state.words.filter(w => w.correct === 0 && w.wrong === 0);
         return state.words;
       }
 
@@ -489,7 +610,7 @@
           } else if (state.quizMode === 'weak') {
             title.textContent = 'Hatalı kelimen kalmadı!';
             desc.textContent = 'Harika gidiyorsun. Tüm kelimelerle karışık devam edebilirsin.';
-          } else if (state.quizMode === 'unseen') {
+          } else {
             title.textContent = 'Tüm kelimeleri gördün!';
             desc.textContent = 'Yeni kelimeler ekleyebilir veya tüm kelimelerle karışık tekrar yapabilirsin.';
           }
@@ -499,9 +620,7 @@
         quizCard.classList.remove('hidden');
         emptyState.classList.add('hidden');
 
-        // Weighted random: avoid repeating the exact same word back-to-back if pool > 1
         let candidates = pool.length > 1 ? pool.filter(w => w.id !== state.lastWordId) : pool;
-        // Slight weight boost for words with more mistakes
         const weighted = [];
         candidates.forEach(w => {
           const weight = 1 + Math.min(3, w.wrong);
@@ -513,7 +632,6 @@
         state.lastWordId = chosen.id;
         state.answered = false;
 
-        // Reset UI
         document.getElementById('quiz-word').textContent = chosen.word;
         document.getElementById('quiz-meaning').textContent = chosen.meaning || '';
         const rev = document.getElementById('quiz-revealed-article');
@@ -543,9 +661,7 @@
           q.correct += 1;
           state.sessionCorrect += 1;
           state.currentStreak += 1;
-          if (state.currentStreak > state.bestStreak) {
-            state.bestStreak = state.currentStreak;
-          }
+          if (state.currentStreak > state.bestStreak) state.bestStreak = state.currentStreak;
           if (state.currentStreak > 0 && state.currentStreak % 5 === 0 && typeof confetti === 'function') {
             confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
           }
@@ -557,26 +673,19 @@
         saveState();
         updateQuizScoreUI();
 
-        // Reveal article next to word
         const rev = document.getElementById('quiz-revealed-article');
         rev.textContent = q.article;
         rev.className = `text-2xl sm:text-3xl font-extrabold px-3 py-1 rounded-xl pop-in ${ARTICLE_COLORS[q.article]}`;
         rev.classList.remove('hidden');
 
-        // Highlight buttons
         document.querySelectorAll('.article-btn').forEach(btn => {
           btn.disabled = true;
           const art = btn.dataset.article;
-          if (art === q.article) {
-            btn.classList.add('ring-4', 'ring-emerald-400');
-          } else if (art === selectedArticle && !isCorrect) {
-            btn.classList.add('ring-4', 'ring-rose-400');
-          } else {
-            btn.classList.add('opacity-45');
-          }
+          if (art === q.article) btn.classList.add('ring-4', 'ring-emerald-400');
+          else if (art === selectedArticle && !isCorrect) btn.classList.add('ring-4', 'ring-rose-400');
+          else btn.classList.add('opacity-45');
         });
 
-        // Show feedback
         const fb = document.getElementById('quiz-feedback');
         const icon = document.getElementById('quiz-feedback-icon');
         const title = document.getElementById('quiz-feedback-title');
@@ -596,68 +705,177 @@
         }
       }
 
+      // --- GRAMMAR QUIZ (TOPICS 2-6) ---
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function buildPraesensQuestion() {
+        const verb = VERBS_DATA[Math.floor(Math.random() * VERBS_DATA.length)];
+        const pronouns = Object.keys(verb.forms);
+        const pronoun = pronouns[Math.floor(Math.random() * pronouns.length)];
+        const answer = verb.forms[pronoun];
+        const distractors = Array.from(new Set(
+          Object.values(verb.forms).filter(f => f !== answer)
+        ));
+        // Add fallback distractors if needed
+        const stems = [verb.inf, verb.inf.replace(/en$/, 'e'), verb.inf.replace(/en$/, 'st'), verb.inf.replace(/en$/, 't')];
+        for (const s of stems) {
+          if (distractors.length < 3 && s !== answer && !distractors.includes(s)) distractors.push(s);
+        }
+        const options = shuffle([answer, ...shuffle(distractors).slice(0, 3)]);
+        return {
+          badge: 'Fiil Çekimi (Präsens)',
+          subprompt: `${verb.inf} — ${verb.tr}`,
+          prompt: `${pronoun} ___`,
+          hint: 'Doğru şimdiki zaman çekimini seç',
+          answer,
+          options,
+          speak: `${pronoun.split('/')[0].trim()} ${answer}`,
+          note: `${pronoun} → ${answer} (${verb.inf})`
+        };
+      }
+
+      function pickNextGrammarQuestion() {
+        let q;
+        if (state.activeTopic === 'praesens') {
+          q = buildPraesensQuestion();
+        } else {
+          const bank = state.activeTopic === 'past' ? PAST_BANK
+            : state.activeTopic === 'pronouns' ? PRONOUN_BANK
+            : state.activeTopic === 'possessive' ? POSSESSIVE_BANK
+            : IMPERATIV_BANK;
+          const raw = bank[Math.floor(Math.random() * bank.length)];
+          q = {
+            badge: TOPIC_META[state.activeTopic].label,
+            subprompt: raw.hint,
+            prompt: raw.prompt,
+            hint: '',
+            answer: raw.answer,
+            options: shuffle(raw.options),
+            speak: raw.speak,
+            note: raw.note
+          };
+        }
+
+        state.currentGrammarQ = q;
+        state.answered = false;
+
+        document.getElementById('grammar-badge').textContent = q.badge;
+        document.getElementById('grammar-subprompt').textContent = q.subprompt;
+        document.getElementById('grammar-prompt').textContent = q.prompt;
+        document.getElementById('grammar-hint').textContent = q.hint;
+        document.getElementById('grammar-feedback').classList.add('hidden');
+
+        const choicesEl = document.getElementById('grammar-choices');
+        choicesEl.innerHTML = q.options.map((opt, idx) => `
+          <button data-choice="${escapeHtml(opt)}" class="choice-btn flex items-center justify-between px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-indigo-50 hover:border-indigo-300 text-left font-bold text-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <span>${escapeHtml(opt)}</span>
+            <span class="text-xs font-semibold text-slate-400 px-2 py-0.5 rounded bg-white border border-slate-200">${idx + 1}</span>
+          </button>
+        `).join('');
+      }
+
+      function handleGrammarAnswer(selected) {
+        if (!state.currentGrammarQ || state.answered) return;
+        state.answered = true;
+
+        const q = state.currentGrammarQ;
+        const isCorrect = selected === q.answer;
+        state.sessionTotal += 1;
+
+        if (isCorrect) {
+          state.sessionCorrect += 1;
+          state.currentStreak += 1;
+          if (state.currentStreak > state.bestStreak) state.bestStreak = state.currentStreak;
+          if (state.currentStreak > 0 && state.currentStreak % 5 === 0 && typeof confetti === 'function') {
+            confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+          }
+        } else {
+          state.currentStreak = 0;
+        }
+        saveState();
+        updateQuizScoreUI();
+
+        document.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          if (val === q.answer) {
+            btn.classList.add('border-emerald-400', 'bg-emerald-50', 'text-emerald-900', 'ring-2', 'ring-emerald-300');
+          } else if (val === selected && !isCorrect) {
+            btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900', 'ring-2', 'ring-rose-300');
+          } else {
+            btn.classList.add('opacity-50');
+          }
+        });
+
+        const fb = document.getElementById('grammar-feedback');
+        const icon = document.getElementById('grammar-feedback-icon');
+        const title = document.getElementById('grammar-feedback-title');
+        const sub = document.getElementById('grammar-feedback-sub');
+
+        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+        if (isCorrect) {
+          fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200');
+          icon.textContent = '🎉';
+          title.textContent = 'Doğru!';
+          sub.textContent = q.note;
+        } else {
+          fb.classList.add('bg-rose-50', 'text-rose-900', 'border', 'border-rose-200');
+          icon.textContent = '💡';
+          title.textContent = `Doğru cevap: ${q.answer}`;
+          sub.textContent = q.note;
+        }
+      }
+
       function updateQuizScoreUI() {
         document.getElementById('quiz-streak').textContent = state.currentStreak;
         document.getElementById('quiz-session-score').textContent = `${state.sessionCorrect} / ${state.sessionTotal}`;
       }
 
-      // Speech Synthesis (German pronunciation)
-      function speakCurrentWord() {
-        if (!state.currentQuestion) return;
+      function speakGerman(text) {
+        if (!text) return;
         if (!('speechSynthesis' in window)) {
           showToast('Tarayıcın sesli okumayı desteklemiyor.');
           return;
         }
         window.speechSynthesis.cancel();
-        const text = state.answered
-          ? `${state.currentQuestion.article} ${state.currentQuestion.word}`
-          : state.currentQuestion.word;
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'de-DE';
         utter.rate = 0.92;
         window.speechSynthesis.speak(utter);
       }
 
-      // Parsing bulk text / CSV
+      // --- WORD MANAGEMENT ---
       function parseBulkLines(text) {
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         const parsed = [];
         const regex = /^(der|die|das)\s+([^\s,;–—-]+(?:\s+[^\s,;–—-]+)?)(?:\s*[,;–—-]\s*(.+))?$/i;
-
         for (const line of lines) {
-          // Also support CSV: article,word,meaning
           const csvParts = line.split(/[,;\t]/).map(p => p.trim());
           if (csvParts.length >= 2 && /^(der|die|das)$/i.test(csvParts[0])) {
             const art = csvParts[0].toLowerCase();
             const word = csvParts[1];
             const meaning = csvParts.slice(2).join(', ').trim();
-            if (word) {
-              parsed.push({ article: art, word, meaning });
-              continue;
-            }
+            if (word) { parsed.push({ article: art, word, meaning }); continue; }
           }
           const m = line.match(regex);
-          if (m) {
-            parsed.push({
-              article: m[1].toLowerCase(),
-              word: m[2].trim(),
-              meaning: (m[3] || '').trim()
-            });
-          }
+          if (m) parsed.push({ article: m[1].toLowerCase(), word: m[2].trim(), meaning: (m[3] || '').trim() });
         }
         return parsed;
       }
 
       function addWordsBatch(entries) {
-        let added = 0;
-        let skipped = 0;
+        let added = 0, skipped = 0;
         entries.forEach(item => {
-          const exists = state.words.some(
-            w => w.word.toLowerCase() === item.word.toLowerCase() && w.article === item.article
-          );
-          if (exists) {
-            skipped += 1;
-          } else {
+          const exists = state.words.some(w => w.word.toLowerCase() === item.word.toLowerCase() && w.article === item.article);
+          if (exists) skipped += 1;
+          else {
             state.words.unshift({
               id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
               article: item.article,
@@ -675,7 +893,6 @@
         return { added, skipped };
       }
 
-      // Render Word List
       function renderWordList() {
         const container = document.getElementById('word-list-container');
         const q = state.searchQuery.toLowerCase();
@@ -706,9 +923,7 @@
                 <span class="text-xs font-medium ${acc === null ? 'text-slate-400' : acc >= 70 ? 'text-emerald-600' : 'text-rose-600'}">
                   ${acc === null ? 'Yeni' : `%${acc} (${w.correct}/${total})`}
                 </span>
-                <button data-delete-id="${w.id}" class="delete-word-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Kelimeyi sil">
-                  ✕
-                </button>
+                <button data-delete-id="${w.id}" class="delete-word-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Kelimeyi sil">✕</button>
               </div>
             </div>
           `;
@@ -716,21 +931,13 @@
       }
 
       function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, s => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[s]));
+        return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
       }
 
-      // Render Stats
       function renderStats() {
         const totalWords = state.words.length;
-        let totalCorrect = 0;
-        let totalWrong = 0;
-        const byArt = {
-          der: { c: 0, t: 0 },
-          die: { c: 0, t: 0 },
-          das: { c: 0, t: 0 }
-        };
+        let totalCorrect = 0, totalWrong = 0;
+        const byArt = { der: { c: 0, t: 0 }, die: { c: 0, t: 0 }, das: { c: 0, t: 0 } };
 
         state.words.forEach(w => {
           totalCorrect += w.correct;
@@ -754,12 +961,7 @@
           document.getElementById(`stat-${art}-bar`).style.width = `${pct}%`;
         });
 
-        // Weak words
-        const weak = state.words
-          .filter(w => w.wrong > 0)
-          .sort((a, b) => b.wrong - a.wrong)
-          .slice(0, 8);
-
+        const weak = state.words.filter(w => w.wrong > 0).sort((a, b) => b.wrong - a.wrong).slice(0, 8);
         const weakContainer = document.getElementById('weak-words-list');
         if (weak.length === 0) {
           weakContainer.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">Henüz hata yapılan kelime yok.</p>`;
@@ -777,146 +979,127 @@
         }
       }
 
-      // Event Listeners
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+      // --- LISTENERS ---
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll('.topic-btn').forEach(btn => btn.addEventListener('click', () => switchTopic(btn.dataset.topic)));
 
       document.getElementById('quiz-mode-select').addEventListener('change', e => {
         state.quizMode = e.target.value;
         pickNextQuestion();
       });
-
       document.getElementById('btn-switch-all').addEventListener('click', () => {
         state.quizMode = 'all';
         document.getElementById('quiz-mode-select').value = 'all';
         pickNextQuestion();
       });
-
-      document.getElementById('btn-go-add-words').addEventListener('click', () => {
-        switchTab('words');
-      });
-
-      document.querySelectorAll('.article-btn').forEach(btn => {
-        btn.addEventListener('click', () => handleAnswer(btn.dataset.article));
-      });
-
+      document.getElementById('btn-go-add-words').addEventListener('click', () => switchTab('words'));
+      document.querySelectorAll('.article-btn').forEach(btn => btn.addEventListener('click', () => handleAnswer(btn.dataset.article)));
       document.getElementById('btn-next-word').addEventListener('click', pickNextQuestion);
-      document.getElementById('btn-speak').addEventListener('click', speakCurrentWord);
+      document.getElementById('btn-speak').addEventListener('click', () => {
+        if (!state.currentQuestion) return;
+        speakGerman(state.answered ? `${state.currentQuestion.article} ${state.currentQuestion.word}` : state.currentQuestion.word);
+      });
 
-      // Keyboard shortcuts in Quiz view
+      document.getElementById('grammar-choices').addEventListener('click', e => {
+        const btn = e.target.closest('.choice-btn');
+        if (btn) handleGrammarAnswer(btn.dataset.choice);
+      });
+      document.getElementById('btn-next-grammar').addEventListener('click', pickNextGrammarQuestion);
+      document.getElementById('btn-speak-grammar').addEventListener('click', () => {
+        if (state.currentGrammarQ) speakGerman(state.currentGrammarQ.speak);
+      });
+
       document.addEventListener('keydown', e => {
         if (state.activeTab !== 'quiz') return;
         const tag = document.activeElement.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-        if (!state.answered) {
-          if (e.key === '1') handleAnswer('der');
-          else if (e.key === '2') handleAnswer('die');
-          else if (e.key === '3') handleAnswer('das');
-        } else {
-          if (e.key === 'Enter' || e.key === ' ') {
+        if (state.activeTopic === 'artikel') {
+          if (!state.answered) {
+            if (e.key === '1') handleAnswer('der');
+            else if (e.key === '2') handleAnswer('die');
+            else if (e.key === '3') handleAnswer('das');
+          } else if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             pickNextQuestion();
+          }
+        } else {
+          if (!state.answered && ['1', '2', '3', '4'].includes(e.key)) {
+            const btns = document.querySelectorAll('#grammar-choices .choice-btn');
+            const idx = parseInt(e.key, 10) - 1;
+            if (btns[idx]) handleGrammarAnswer(btns[idx].dataset.choice);
+          } else if (state.answered && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            pickNextGrammarQuestion();
           }
         }
       });
 
-      // Single word form
       document.getElementById('form-single-word').addEventListener('submit', e => {
         e.preventDefault();
         const article = document.getElementById('input-article').value;
         const word = document.getElementById('input-word').value.trim();
         const meaning = document.getElementById('input-meaning').value.trim();
         if (!word) return;
-
         const res = addWordsBatch([{ article, word, meaning }]);
         if (res.added > 0) {
           showToast(`"${article} ${word}" eklendi!`);
           document.getElementById('input-word').value = '';
           document.getElementById('input-meaning').value = '';
           document.getElementById('input-word').focus();
-        } else {
-          showToast('Bu kelime zaten listende mevcut.');
-        }
+        } else showToast('Bu kelime zaten listende mevcut.');
       });
 
-      // Bulk textarea preview
       const bulkTextarea = document.getElementById('bulk-textarea');
       bulkTextarea.addEventListener('input', () => {
-        const count = parseBulkLines(bulkTextarea.value).length;
-        document.getElementById('bulk-preview-info').textContent = `${count} geçerli satır algılandı`;
+        document.getElementById('bulk-preview-info').textContent = `${parseBulkLines(bulkTextarea.value).length} geçerli satır algılandı`;
       });
-
       document.getElementById('btn-bulk-add').addEventListener('click', () => {
         const parsed = parseBulkLines(bulkTextarea.value);
-        if (parsed.length === 0) {
-          showToast('Geçerli satır bulunamadı. Örn: der Tisch - Masa');
-          return;
-        }
+        if (parsed.length === 0) { showToast('Geçerli satır bulunamadı. Örn: der,Kurs,kurs'); return; }
         const res = addWordsBatch(parsed);
         bulkTextarea.value = '';
         document.getElementById('bulk-preview-info').textContent = '0 geçerli satır algılandı';
         showToast(`${res.added} kelime eklendi${res.skipped ? `, ${res.skipped} tekrar atlandı` : ''}.`);
       });
 
-      // File upload (.txt / .csv)
       document.getElementById('file-upload').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = ev => {
-          const text = ev.target.result;
-          const parsed = parseBulkLines(text);
-          if (parsed.length === 0) {
-            showToast('Dosyada uygun formatta kelime bulunamadı.');
-          } else {
-            const res = addWordsBatch(parsed);
-            showToast(`Dosyadan ${res.added} kelime yüklendi!`);
-          }
+          const parsed = parseBulkLines(ev.target.result);
+          if (parsed.length === 0) showToast('Dosyada uygun formatta kelime bulunamadı.');
+          else showToast(`Dosyadan ${addWordsBatch(parsed).added} kelime yüklendi!`);
           e.target.value = '';
         };
         reader.readAsText(file, 'UTF-8');
       });
 
-      // Word list search & filter
       document.getElementById('search-words').addEventListener('input', e => {
         state.searchQuery = e.target.value;
         renderWordList();
       });
-
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.wordFilter = btn.dataset.filter;
-          document.querySelectorAll('.filter-btn').forEach(b => {
-            b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-          });
-          btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-          renderWordList();
-        });
-      });
-
-      // Delete single word (delegated)
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.wordFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm'));
+        btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        renderWordList();
+      }));
       document.getElementById('word-list-container').addEventListener('click', e => {
         const btn = e.target.closest('.delete-word-btn');
         if (!btn) return;
         const id = btn.dataset.deleteId;
         state.words = state.words.filter(w => w.id !== id);
-        if (state.currentQuestion && state.currentQuestion.id === id) {
-          state.currentQuestion = null;
-        }
+        if (state.currentQuestion && state.currentQuestion.id === id) state.currentQuestion = null;
         saveState();
         updateNavCount();
         renderWordList();
         showToast('Kelime silindi.');
       });
 
-      // Export CSV
       document.getElementById('btn-export-csv').addEventListener('click', () => {
-        if (state.words.length === 0) {
-          showToast('İndirilecek kelime yok.');
-          return;
-        }
+        if (state.words.length === 0) { showToast('İndirilecek kelime yok.'); return; }
         const rows = state.words.map(w => `${w.article},${w.word},${(w.meaning || '').replace(/,/g, ' ')}`);
         const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -928,20 +1111,12 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
       });
-
-      // Load sample words
       document.getElementById('btn-load-sample').addEventListener('click', () => {
         const res = addWordsBatch(SAMPLE_WORDS);
         showToast(res.added > 0 ? `${res.added} örnek kelime eklendi.` : 'Örnek kelimeler zaten listende.');
       });
-
-      // Clear all modal
-      document.getElementById('btn-clear-all').addEventListener('click', () => {
-        document.getElementById('confirm-modal').classList.remove('hidden');
-      });
-      document.getElementById('btn-cancel-clear').addEventListener('click', () => {
-        document.getElementById('confirm-modal').classList.add('hidden');
-      });
+      document.getElementById('btn-clear-all').addEventListener('click', () => document.getElementById('confirm-modal').classList.remove('hidden'));
+      document.getElementById('btn-cancel-clear').addEventListener('click', () => document.getElementById('confirm-modal').classList.add('hidden'));
       document.getElementById('btn-confirm-clear').addEventListener('click', () => {
         state.words = [];
         state.currentStreak = 0;
@@ -954,20 +1129,18 @@
         document.getElementById('confirm-modal').classList.add('hidden');
         showToast('Tüm kelimeler temizlendi.');
       });
-
-      // Practice weak from stats
       document.getElementById('btn-practice-weak').addEventListener('click', () => {
         state.quizMode = 'weak';
         document.getElementById('quiz-mode-select').value = 'weak';
         state.currentQuestion = null;
+        switchTopic('artikel');
         switchTab('quiz');
       });
 
-      // Init
       loadState();
       updateNavCount();
       updateQuizScoreUI();
-      pickNextQuestion();
+      renderCurrentTopic();
     })();
   </script>
 </body>
